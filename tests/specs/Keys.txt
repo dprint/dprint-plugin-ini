@@ -1,0 +1,107 @@
+== should keep the text of keys ==
+[a]
+dotted.key.name=1
+dashed-key=2
+under_score=3
+CamelCase=4
+UPPER=5
+123=6
+Name[de]=7
+Name[sr@latin]=8
+größe=9
+日本語=10
+"quoted key"=11
+'single quoted'=12
+@=13
+$key=14
+%key%=15
+
+[expect]
+[a]
+dotted.key.name = 1
+dashed-key = 2
+under_score = 3
+CamelCase = 4
+UPPER = 5
+123 = 6
+Name[de] = 7
+Name[sr@latin] = 8
+größe = 9
+日本語 = 10
+"quoted key" = 11
+'single quoted' = 12
+@ = 13
+$key = 14
+%key% = 15
+
+== should keep the spaces within a key ==
+[Fonts]
+Arial Bold = arialbd.ttf
+Times  New  Roman   =   times.ttf
+tab	key = 1
+
+[expect]
+[Fonts]
+Arial Bold = arialbd.ttf
+Times  New  Roman = times.ttf
+tab	key = 1
+
+== should keep a key with a space when there's a space on one side of its equals sign ==
+[a]
+a b =c
+a b= c
+
+[expect]
+[a]
+a b = c
+a b = c
+
+== should format an entry without a key ==
+[a]
+=value
+=   value
+=
+
+[expect]
+[a]
+= value
+= value
+=
+
+== should keep keys without values ==
+[mysqld]
+skip-external-locking   
+quick
+key with spaces
+!includedir    /etc/mysql/conf.d/
+
+[expect]
+[mysqld]
+skip-external-locking
+quick
+key with spaces
+!includedir    /etc/mysql/conf.d/
+
+== should keep a key with a colon as it is ==
+[a]
+//registry.npmjs.org/:_authToken=16
+group:enabled=true
+a:b   =   c
+
+[expect]
+[a]
+//registry.npmjs.org/:_authToken=16
+group:enabled=true
+a:b   =   c
+
+== should keep duplicate keys ==
+[Service]
+ExecStart=
+ExecStart=/usr/bin/a
+ExecStart=/usr/bin/b
+
+[expect]
+[Service]
+ExecStart =
+ExecStart = /usr/bin/a
+ExecStart = /usr/bin/b

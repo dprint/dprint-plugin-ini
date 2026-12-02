@@ -1,0 +1,22 @@
+-- desktop.ini --
+== should format a desktop.ini ==
+[.ShellClassInfo]
+LocalizedResourceName=@%SystemRoot%\system32\shell32.dll,-21770
+IconResource=%SystemRoot%\system32\imageres.dll,-112
+IconIndex=-235
+
+[ViewState]
+Mode=
+Vid=
+FolderType=Documents
+
+[expect]
+[.ShellClassInfo]
+LocalizedResourceName = @%SystemRoot%\system32\shell32.dll,-21770
+IconResource = %SystemRoot%\system32\imageres.dll,-112
+IconIndex = -235
+
+[ViewState]
+Mode =
+Vid =
+FolderType = Documents

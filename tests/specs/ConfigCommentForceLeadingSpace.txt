@@ -1,0 +1,26 @@
+~~ comment.forceLeadingSpace: true ~~
+== should add a space after the start of a comment ==
+;comment
+#comment
+;;;;;;;;;;
+##########
+;
+; already spaced
+;	tab
+[a]
+x = 1
+  ;within value
+  more
+
+[expect]
+; comment
+# comment
+;;;;;;;;;;
+##########
+;
+; already spaced
+;	tab
+[a]
+x = 1
+  ;within value
+  more

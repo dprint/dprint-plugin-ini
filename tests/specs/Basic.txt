@@ -1,0 +1,117 @@
+== should format spacing around equals ==
+[section]
+a=1
+b  =  2
+c	=	3
+d =
+e=
+=f
+
+[expect]
+[section]
+a = 1
+b = 2
+c = 3
+d =
+e =
+= f
+
+== should format entries above the first section ==
+  root=true
+[section]
+a=1
+
+[expect]
+root = true
+[section]
+a = 1
+
+== should keep the text of keys, values and section headers ==
+[ spaced section ]
+[remote "origin"]
+url=git@example.com:a/b.git
+fetch = +refs/heads/*:refs/remotes/origin/*
+Name[de]=Beispiel
+path = C:\Program Files\App
+quoted = "  a = b  " ; and a comment
+key with spaces = value with  spaces
+
+[expect]
+[ spaced section ]
+[remote "origin"]
+url = git@example.com:a/b.git
+fetch = +refs/heads/*:refs/remotes/origin/*
+Name[de] = Beispiel
+path = C:\Program Files\App
+quoted = "  a = b  " ; and a comment
+key with spaces = value with  spaces
+
+== should keep text after a section header ==
+[section]   ; the section
+[other] key = value
+
+[expect]
+[section]   ; the section
+[other] key = value
+
+== should keep lines without an equals sign ==
+[mysqld]
+skip-networking
+!include   /etc/mysql/extra.cnf   
+key: value
+key   :   value
+
+[expect]
+[mysqld]
+skip-networking
+!include   /etc/mysql/extra.cnf
+key: value
+key   :   value
+
+== should keep a key with a space and no spaces around its equals sign ==
+[web]
+web1 ansible_host=10.0.0.1 ansible_user=admin
+web2   ansible_host=10.0.0.2
+
+[expect]
+[web]
+web1 ansible_host=10.0.0.1 ansible_user=admin
+web2   ansible_host=10.0.0.2
+
+== should collapse blank lines ==
+
+
+[a]
+x = 1
+
+
+
+y = 2
+
+
+[b]
+
+
+z = 3
+
+
+
+[expect]
+[a]
+x = 1
+
+y = 2
+
+[b]
+
+z = 3
+
+== should remove trailing whitespace ==
+[a]
+x = 1
+y =
+
+[expect]
+[a]
+x = 1
+y =

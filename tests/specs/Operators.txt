@@ -1,0 +1,49 @@
+== should keep an operator before the equals sign ==
+[a]
+list+=item
+list += item
+x-=1
+y:=2
+z?=3
+w!=4
+v.=5
+u|=6
+
+[expect]
+[a]
+list+=item
+list += item
+x-=1
+y:=2
+z?=3
+w!=4
+v.=5
+u|=6
+
+== should keep a double equals sign ==
+[a]
+a==b
+c == d
+e=>f
+
+[expect]
+[a]
+a==b
+c == d
+e = >f
+
+== should keep a colon used instead of an equals sign ==
+[a]
+key: value
+key:value
+key   :   value
+url: http://example.com
+time = 12:30
+
+[expect]
+[a]
+key: value
+key:value
+key   :   value
+url: http://example.com
+time = 12:30

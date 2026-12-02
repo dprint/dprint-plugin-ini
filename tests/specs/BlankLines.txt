@@ -1,0 +1,76 @@
+== should remove blank lines at the start and end of the file ==
+
+
+
+[a]
+x = 1
+
+
+
+
+[expect]
+[a]
+x = 1
+
+== should treat lines of only whitespace as blank ==
+[a]
+x = 1
+
+
+y = 2
+
+[expect]
+[a]
+x = 1
+
+y = 2
+
+== should keep a blank line after a section header ==
+[a]
+
+x = 1
+
+
+[b]
+
+
+
+y = 2
+
+[expect]
+[a]
+
+x = 1
+
+[b]
+
+y = 2
+
+== should keep a blank line between comments ==
+; one
+
+
+; two
+[a]
+
+[expect]
+; one
+
+; two
+[a]
+
+== should not add blank lines ==
+[a]
+x = 1
+[b]
+y = 2
+; c
+[c]
+
+[expect]
+[a]
+x = 1
+[b]
+y = 2
+; c
+[c]

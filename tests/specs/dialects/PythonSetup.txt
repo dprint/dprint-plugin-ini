@@ -1,0 +1,56 @@
+-- setup.cfg --
+== should format a setup.cfg ==
+[metadata]
+name=example
+version = attr: example.__version__
+description = An example
+long_description = file: README.md
+classifiers =
+        Programming Language :: Python :: 3
+        License :: OSI Approved :: MIT License
+
+[options]
+packages = find:
+python_requires = >=3.8
+install_requires =
+    requests>=2.0
+    click ; python_version >= "3.8"
+
+[options.entry_points]
+console_scripts =
+    example = example.cli:main
+
+[flake8]
+max-line-length = 120
+extend-ignore = E203, W503
+per-file-ignores =
+    __init__.py: F401
+    tests/*: S101
+
+[expect]
+[metadata]
+name = example
+version = attr: example.__version__
+description = An example
+long_description = file: README.md
+classifiers =
+  Programming Language :: Python :: 3
+  License :: OSI Approved :: MIT License
+
+[options]
+packages = find:
+python_requires = >=3.8
+install_requires =
+  requests>=2.0
+  click ; python_version >= "3.8"
+
+[options.entry_points]
+console_scripts =
+  example = example.cli:main
+
+[flake8]
+max-line-length = 120
+extend-ignore = E203, W503
+per-file-ignores =
+  __init__.py: F401
+  tests/*: S101

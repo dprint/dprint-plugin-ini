@@ -1,0 +1,77 @@
+== should format only the entry the range is in ==
+[a]
+x   =   1
+y   =[||]   2
+z   =   3
+
+[expect]
+[a]
+x   =   1
+y = 2
+z   =   3
+
+== should format the entries a selection touches ==
+[a]
+x   =   1
+y [|  =   2
+z   =|]   3
+w   =   4
+
+[expect]
+[a]
+x   =   1
+y = 2
+z = 3
+w   =   4
+
+== should format a section header and the comments a selection touches ==
+  ; one
+  [|[a]
+  ; two|]
+x   =   1
+
+[expect]
+  ; one
+[a]
+; two
+x   =   1
+
+== should format all the lines of a value written over multiple lines ==
+[a]
+x   =   one
+[|      two|]
+      three
+y   =   2
+
+[expect]
+[a]
+x = one
+  two
+  three
+y   =   2
+
+== should not format blank lines ==
+[a]
+x   =   1
+[||]
+
+
+y   =   2
+
+[expect]
+[a]
+x   =   1
+
+
+
+y   =   2
+
+== should indent an entry by its section ==
+[a]
+  x   =   1
+y   =[||]   2
+
+[expect]
+[a]
+  x   =   1
+  y = 2

@@ -1,0 +1,10 @@
+-- mimeapps.list --
+== should format a mimeapps.list ==
+[Default Applications]
+text/html=browser-a.desktop
+x-scheme-handler/http=browser-a.desktop;browser-b.desktop;
+
+[expect]
+[Default Applications]
+text/html = browser-a.desktop
+x-scheme-handler/http = browser-a.desktop;browser-b.desktop;

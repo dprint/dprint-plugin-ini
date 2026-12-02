@@ -1,0 +1,313 @@
+use std::ops::Range;
+
+use crate::ast::*;
+use crate::configuration::Configuration;
+use crate::configuration::IndentKind;
+
+/// Formats each item of the document, giving the text of its lines joined by `\n`.
+///
+/// Items are formatted independently of the blank lines around them, which is what lets a range of
+/// them be formatted on their own.
+pub fn generate_items(document: &Document, source: &str, config: &Configuration) -> Vec<String> {
+  let indent_unit = if config.use_tabs {
+    "\t".to_string()
+  } else {
+    " ".repeat(config.indent_width as usize)
+  };
+  let context = Context {
+    items: &document.items,
+    config,
+    // the lines of a value must be indented further than their entry, even without an indent width
+    value_indent_unit: if indent_unit.is_empty() {
+      " "
+    } else {
+      indent_unit.as_str()
+    },
+    key_widths: if config.align_entries {
+      aligned_key_widths(&document.items)
+    } else {
+      vec![0; document.items.len()]
+    },
+  };
+  let section_indents = section_indents(&document.items, config.indent_entries);
+  let mut texts = (0..document.items.len())
+    .map(|index| {
+      let indent = if section_indents[index] {
+        indent_unit.as_str()
+      } else {
+        ""
+      };
+      context.generate_item(index, Indent::Section(indent))
+    })
+    .collect::<Vec<_>>();
+
+  // the line after one ending in a backslash is kept as it is for the readers that join the two,
+  // which can leave the readers that don't (ex. Python's `configparser`) reading a re-indented line
+  // as part of the value above it, so a section where that happens keeps its indentation
+  for section in sections(&document.items) {
+    let original = &source[document.items[section.start].range.start..document.items[section.end - 1].range.end];
+    let formatted = texts[section.clone()].join("\n");
+    if continuation_lines(original) != continuation_lines(&formatted) {
+      for index in section {
+        texts[index] = context.generate_item(index, Indent::Original);
+      }
+    }
+  }
+  texts
+}
+
+/// Where to indent the lines of an item.
+#[derive(Clone, Copy)]
+enum Indent<'a> {
+  /// At the indentation of the entries of its section, with the lines of a value a level further.
+  Section(&'a str),
+  /// Where each line was written.
+  Original,
+}
+
+struct Context<'a> {
+  items: &'a [Item<'a>],
+  config: &'a Configuration,
+  value_indent_unit: &'a str,
+  key_widths: Vec<usize>,
+}
+
+impl Context<'_> {
+  fn generate_item(&self, index: usize, indent: Indent) -> String {
+    let mut text = String::new();
+    match &self.items[index].kind {
+      ItemKind::Comment(comment) => {
+        let indent = match indent {
+          Indent::Section(_) if is_at_margin_before_header(self.items, index) => "",
+          Indent::Section(indent) => indent,
+          Indent::Original => comment.indent,
+        };
+        write_comment(&mut text, indent, comment, self.config);
+      }
+      ItemKind::SectionHeader(header) => text.push_str(header.text),
+      ItemKind::Entry(entry) => self.write_entry(&mut text, indent, entry, self.key_widths[index]),
+    }
+    text
+  }
+
+  fn write_entry(&self, text: &mut String, indent: Indent, entry: &Entry, key_width: usize) {
+    let entry_indent = match indent {
+      Indent::Section(indent) => indent,
+      Indent::Original => entry.indent,
+    };
+    text.push_str(entry_indent);
+    match &entry.kind {
+      EntryKind::KeyValue { key, value } => {
+        text.push_str(key);
+        for _ in key.chars().count()..key_width {
+          text.push(' ');
+        }
+        // without spaces, a key with a space in it would read like a list of `name=value` pairs
+        // (see `EntryKind::Text`)
+        let spaced = self.config.space_surrounding_equals || key.contains([' ', '\t']);
+        if spaced && !key.is_empty() {
+          text.push(' ');
+        }
+        text.push('=');
+        if spaced && !value.is_empty() {
+          text.push(' ');
+        }
+        text.push_str(value);
+      }
+      EntryKind::Text(line) => text.push_str(line),
+    }
+
+    // the indentation of the value's lines past the indentation they all share
+    let shared_indent = entry
+      .continuation
+      .iter()
+      .filter_map(|line| match line {
+        ContinuationLine::Indented { indent, .. } => Some(*indent),
+        _ => None,
+      })
+      .reduce(shared_prefix)
+      .unwrap_or("");
+    for line in &entry.continuation {
+      text.push('\n');
+      match line {
+        ContinuationLine::Blank => {}
+        ContinuationLine::Indented {
+          indent: line_indent,
+          text: line_text,
+        } => {
+          match indent {
+            Indent::Section(_) => {
+              text.push_str(entry_indent);
+              text.push_str(self.value_indent_unit);
+              text.push_str(&line_indent[shared_indent.len()..]);
+            }
+            Indent::Original => text.push_str(line_indent),
+          }
+          text.push_str(line_text);
+        }
+        ContinuationLine::Comment(comment) => {
+          let comment_indent = match indent {
+            Indent::Section(_) => entry_indent,
+            Indent::Original => comment.indent,
+          };
+          write_comment(text, comment_indent, comment, self.config);
+        }
+        ContinuationLine::Escaped(line_text) => text.push_str(line_text),
+      }
+    }
+  }
+}
+
+fn write_comment(text: &mut String, indent: &str, comment: &Comment, config: &Configuration) {
+  text.push_str(indent);
+  let marker = &comment.text[..1];
+  let rest = &comment.text[1..];
+  text.push_str(marker);
+  // a line of `;;;;` or `####` (ex. the banners of `php.ini`) is left as it is
+  if config.comment_force_leading_space && !rest.is_empty() && !rest.starts_with([' ', '\t', ';', '#']) {
+    text.push(' ');
+  }
+  text.push_str(rest);
+}
+
+/// Whether the entries and comments of each item's section are indented.
+fn section_indents(items: &[Item], indent_entries: IndentKind) -> Vec<bool> {
+  let mut indents = vec![false; items.len()];
+  let mut index = 0;
+  while index < items.len() {
+    let ItemKind::SectionHeader(header) = &items[index].kind else {
+      // the items above the first section header are never indented
+      index += 1;
+      continue;
+    };
+    let end = items[index + 1..]
+      .iter()
+      .position(|item| matches!(item.kind, ItemKind::SectionHeader(_)))
+      .map(|position| index + 1 + position)
+      .unwrap_or(items.len());
+    let section_items = &items[index + 1..end];
+    let indented = match indent_entries {
+      IndentKind::Always => true,
+      IndentKind::Never => false,
+      // the first entry decides, or the first comment when there are no entries
+      IndentKind::Maintain => section_items
+        .iter()
+        .find_map(|item| match &item.kind {
+          ItemKind::Entry(entry) => Some(entry.indent),
+          _ => None,
+        })
+        .or_else(|| {
+          section_items.iter().find_map(|item| match &item.kind {
+            ItemKind::Comment(comment) => Some(comment.indent),
+            _ => None,
+          })
+        })
+        .is_some_and(|indent| indent.len() > header.indent.len()),
+    };
+    indents[index + 1..end].fill(indented);
+    index = end;
+  }
+  indents
+}
+
+/// Whether the comment was written at the margin directly above a section header (allowing other
+/// comments in between), where it describes the section below it rather than belonging to the one
+/// it's in.
+fn is_at_margin_before_header(items: &[Item], index: usize) -> bool {
+  let ItemKind::Comment(comment) = &items[index].kind else {
+    return false;
+  };
+  if !comment.indent.is_empty() {
+    return false;
+  }
+  for item in &items[index + 1..] {
+    if item.blank_line_before {
+      return false;
+    }
+    match item.kind {
+      ItemKind::Comment(_) => {}
+      ItemKind::SectionHeader(_) => return true,
+      ItemKind::Entry(_) => return false,
+    }
+  }
+  false
+}
+
+/// The width to pad the key of each entry to so that the `=` of consecutive entries line up.
+///
+/// A blank line or a section header ends a run of consecutive entries, while a comment doesn't. An
+/// entry without a key is left out, since padding it would indent it, and an indented line reads
+/// as part of the value above it.
+fn aligned_key_widths(items: &[Item]) -> Vec<usize> {
+  let mut widths = vec![0; items.len()];
+  let mut run_start = 0;
+  for index in 0..=items.len() {
+    let ends_run = items
+      .get(index)
+      .is_none_or(|item| item.blank_line_before || matches!(item.kind, ItemKind::SectionHeader(_)));
+    if ends_run {
+      let run = &mut widths[run_start..index];
+      let width = run.iter().copied().max().unwrap_or(0);
+      for key_width in run.iter_mut().filter(|key_width| **key_width > 0) {
+        *key_width = width;
+      }
+      run_start = index;
+    }
+    if let Some(Item {
+      kind: ItemKind::Entry(Entry {
+        kind: EntryKind::KeyValue { key, .. },
+        ..
+      }),
+      ..
+    }) = items.get(index)
+    {
+      widths[index] = key.chars().count();
+    }
+  }
+  widths
+}
+
+/// The ranges of the items of each section, from its header to the item before the next one, along
+/// with the items above the first section header.
+fn sections(items: &[Item]) -> Vec<Range<usize>> {
+  let mut sections = Vec::new();
+  let mut start = 0;
+  for (index, item) in items.iter().enumerate() {
+    if matches!(item.kind, ItemKind::SectionHeader(_)) && index > start {
+      sections.push(start..index);
+      start = index;
+    }
+  }
+  if start < items.len() {
+    sections.push(start..items.len());
+  }
+  sections
+}
+
+/// Whether each line that isn't blank or a comment continues the value above it, the way Python's
+/// `configparser` reads them: when it's indented further than the entry the value belongs to.
+fn continuation_lines(text: &str) -> Vec<bool> {
+  let mut lines = Vec::new();
+  let mut in_entry = false;
+  let mut entry_indent = 0;
+  for line in text.lines() {
+    let trimmed = line.trim();
+    if trimmed.is_empty() || trimmed.starts_with([';', '#']) {
+      continue;
+    }
+    let indent = line.chars().take_while(|c| c.is_whitespace()).count();
+    if in_entry && indent > entry_indent {
+      lines.push(true);
+      continue;
+    }
+    lines.push(false);
+    entry_indent = indent;
+    in_entry = !(trimmed.starts_with('[') && trimmed.ends_with(']') && trimmed.len() > 2);
+  }
+  lines
+}
+
+fn shared_prefix<'a>(a: &'a str, b: &'a str) -> &'a str {
+  let len = a.bytes().zip(b.bytes()).take_while(|(a, b)| a == b).count();
+  &a[..len]
+}

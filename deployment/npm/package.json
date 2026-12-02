@@ -1,0 +1,30 @@
+{
+  "name": "@dprint/ini",
+  "version": "0.0.0",
+  "description": "Wasm buffer for dprint-plugin-ini.",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dprint/dprint-plugin-ini.git"
+  },
+  "keywords": [
+    "ini",
+    "editorconfig",
+    "code",
+    "formatter",
+    "dprint"
+  ],
+  "author": "David Sherret",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/dprint/dprint-plugin-ini/issues"
+  },
+  "homepage": "https://github.com/dprint/dprint-plugin-ini#readme",
+  "scripts": {
+    "test": "node index.test.js"
+  },
+  "devDependencies": {
+    "@dprint/formatter": "~0.4.0"
+  }
+}

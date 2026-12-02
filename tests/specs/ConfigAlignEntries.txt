@@ -1,0 +1,38 @@
+~~ alignEntries: true ~~
+== should align the equals of consecutive entries ==
+[a]
+x = 1
+long_name = 2
+; a comment doesn't end the run
+mid = 3
+flag
+   continued
+
+y = 4
+yy = 5
+[b]
+zzz = 6
+
+[expect]
+[a]
+x         = 1
+long_name = 2
+; a comment doesn't end the run
+mid       = 3
+flag
+  continued
+
+y  = 4
+yy = 5
+[b]
+zzz = 6
+
+== should count characters rather than bytes ==
+[a]
+größe = 1
+size = 2
+
+[expect]
+[a]
+größe = 1
+size  = 2

@@ -1,0 +1,19 @@
+-- .gitmodules --
+~~ useTabs: true ~~
+== should format a gitmodules ==
+[submodule "vendor/lib-a"]
+  path=vendor/lib-a
+  url = https://example.com/lib-a.git
+[submodule "lib-b"]
+	path = vendor/lib-b
+	url = https://example.com/lib-b.git
+	branch=main
+
+[expect]
+[submodule "vendor/lib-a"]
+	path = vendor/lib-a
+	url = https://example.com/lib-a.git
+[submodule "lib-b"]
+	path = vendor/lib-b
+	url = https://example.com/lib-b.git
+	branch = main

@@ -1,0 +1,75 @@
+== should keep the text of values ==
+[a]
+quoted="  spaced  "
+single='  spaced  '
+empty_quotes=""
+url=https://example.com/path?a=1&b=2#frag
+path=C:\Program Files\App\app.exe
+unc=\\server\share
+env=%APPDATA%\App
+interpolation=%(here)s/data
+template=${HOME}/.config
+command=$(date +%s)
+list=a, b,  c
+json={"a": 1, "b": [1, 2]}
+regex=^[a-z]+\d*$
+emoji=🎉 party
+unicode=größe 日本語
+equals=a=b=c
+brackets=[not a section]
+tabs=a	b	c
+
+[expect]
+[a]
+quoted = "  spaced  "
+single = '  spaced  '
+empty_quotes = ""
+url = https://example.com/path?a=1&b=2#frag
+path = C:\Program Files\App\app.exe
+unc = \\server\share
+env = %APPDATA%\App
+interpolation = %(here)s/data
+template = ${HOME}/.config
+command = $(date +%s)
+list = a, b,  c
+json = {"a": 1, "b": [1, 2]}
+regex = ^[a-z]+\d*$
+emoji = 🎉 party
+unicode = größe 日本語
+equals = a=b=c
+brackets = [not a section]
+tabs = a	b	c
+
+== should keep what looks like an inline comment ==
+[a]
+x=1 ; one
+y=2   # two
+z="a ; b" ; c
+color=#ff0000
+w=;starts with a semicolon
+
+[expect]
+[a]
+x = 1 ; one
+y = 2   # two
+z = "a ; b" ; c
+color = #ff0000
+w = ;starts with a semicolon
+
+== should remove the whitespace around a value ==
+[a]
+x =    value
+y =	value
+
+[expect]
+[a]
+x = value
+y = value
+
+== should keep a long value on one line ==
+[a]
+long=aaaaaaaaaa bbbbbbbbbb cccccccccc dddddddddd eeeeeeeeee ffffffffff gggggggggg hhhhhhhhhh iiiiiiiiii jjjjjjjjjj kkkkkkkkkk
+
+[expect]
+[a]
+long = aaaaaaaaaa bbbbbbbbbb cccccccccc dddddddddd eeeeeeeeee ffffffffff gggggggggg hhhhhhhhhh iiiiiiiiii jjjjjjjjjj kkkkkkkkkk

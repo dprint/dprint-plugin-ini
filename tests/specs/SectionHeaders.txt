@@ -1,0 +1,117 @@
+== should remove the indentation of a section header ==
+  [a]
+  x = 1
+	[b]
+y = 2
+
+[expect]
+[a]
+x = 1
+[b]
+y = 2
+
+== should keep the text within the brackets ==
+[ spaced ]
+[a.b.c]
+[a b c]
+[remote "origin"]
+[branch "feature/a b"]
+[section "with \"escaped\" quotes"]
+[Desktop Action new-window]
+[program:web]
+[group:children]
+[HKEY_CURRENT_USER\Software\App]
+[größe]
+[日本語]
+
+[expect]
+[ spaced ]
+[a.b.c]
+[a b c]
+[remote "origin"]
+[branch "feature/a b"]
+[section "with \"escaped\" quotes"]
+[Desktop Action new-window]
+[program:web]
+[group:children]
+[HKEY_CURRENT_USER\Software\App]
+[größe]
+[日本語]
+
+== should keep brackets within a section header ==
+[*.[ch]]
+[[array]]
+[*.{js,ts}]
+[{package.json,.travis.yml}]
+[**/[Mm]akefile]
+
+[expect]
+[*.[ch]]
+[[array]]
+[*.{js,ts}]
+[{package.json,.travis.yml}]
+[**/[Mm]akefile]
+
+== should keep an empty section header ==
+[]
+x = 1
+
+[expect]
+[]
+x = 1
+
+== should keep the text after a section header ==
+[a] ; a comment
+[b]	# another
+[c] key = value
+[d]x
+
+[expect]
+[a] ; a comment
+[b]	# another
+[c] key = value
+[d]x
+
+== should remove the whitespace at the end of a section header ==
+[a]
+x = 1
+
+[expect]
+[a]
+x = 1
+
+== should format consecutive section headers and empty sections ==
+[a]
+[b]
+
+[c]
+[d]
+
+[expect]
+[a]
+[b]
+
+[c]
+[d]
+
+== should format a file of only a section header ==
+   [only]
+
+[expect]
+[only]
+
+== should repeat a section ==
+[a]
+x=1
+[b]
+y=2
+[a]
+z=3
+
+[expect]
+[a]
+x = 1
+[b]
+y = 2
+[a]
+z = 3

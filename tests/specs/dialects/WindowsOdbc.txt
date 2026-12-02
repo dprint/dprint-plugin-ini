@@ -1,0 +1,18 @@
+-- odbc.ini --
+== should format an odbc.ini, keeping a key with a space and no spaces around its equals sign ==
+[ODBC Data Sources]
+Example DSN=PostgreSQL Unicode
+
+[Example DSN]
+Driver      = PostgreSQL Unicode
+Servername  = localhost
+Port        = 5432
+
+[expect]
+[ODBC Data Sources]
+Example DSN=PostgreSQL Unicode
+
+[Example DSN]
+Driver = PostgreSQL Unicode
+Servername = localhost
+Port = 5432

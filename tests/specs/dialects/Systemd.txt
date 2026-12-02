@@ -1,0 +1,46 @@
+-- app.service --
+== should format a systemd unit ==
+[Unit]
+Description=My application
+After=network.target   postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=app
+Environment="NODE_ENV=production" "PORT=3000"
+Environment=A=1
+EnvironmentFile=-/etc/default/app
+ExecStartPre=/usr/bin/mkdir -p /run/app
+ExecStart=/usr/bin/node /opt/app/server.js \
+          --port 3000 \
+          --host 0.0.0.0
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target
+
+[expect]
+[Unit]
+Description = My application
+After = network.target   postgresql.service
+Wants = network-online.target
+
+[Service]
+Type = simple
+User = app
+Environment = "NODE_ENV=production" "PORT=3000"
+Environment = A=1
+EnvironmentFile = -/etc/default/app
+ExecStartPre = /usr/bin/mkdir -p /run/app
+ExecStart = /usr/bin/node /opt/app/server.js \
+          --port 3000 \
+          --host 0.0.0.0
+ExecReload = /bin/kill -HUP $MAINPID
+Restart = on-failure
+RestartSec = 5s
+
+[Install]
+WantedBy = multi-user.target

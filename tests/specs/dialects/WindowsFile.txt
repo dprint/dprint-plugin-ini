@@ -1,0 +1,26 @@
+-- file.reg --
+== should format a registry file ==
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\Software\Example]
+"Name"="Example App"
+"Install Dir"="C:\\Program Files\\Example"
+"Count"=dword:00000001
+@="default"
+"Bytes"=hex:01,02,03,\
+  04,05
+
+[-HKEY_CURRENT_USER\Software\Old]
+
+[expect]
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\Software\Example]
+"Name" = "Example App"
+"Install Dir" = "C:\\Program Files\\Example"
+"Count" = dword:00000001
+@ = "default"
+"Bytes" = hex:01,02,03,\
+  04,05
+
+[-HKEY_CURRENT_USER\Software\Old]

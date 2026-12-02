@@ -1,0 +1,180 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://plugins.dprint.dev/dprint/dprint-plugin-ini/0.0.0/schema.json",
+  "type": "object",
+  "x-playground": {
+    "input": [
+      ";settings for the inventory service",
+      "  name=inventory",
+      "",
+      "",
+      "[server]",
+      "    host   =   0.0.0.0",
+      "port=8080   ",
+      "    ; seconds",
+      "timeout =30",
+      "",
+      "; the database the service reads from",
+      "[database]",
+      "url=postgres://localhost:5432/inventory",
+      "pool_size   = 10",
+      "",
+      "[logging]",
+      "level=info",
+      "handlers=",
+      "        console",
+      "        file"
+    ]
+  },
+  "x-sections": [{
+    "title": "General",
+    "description": "The indentation and newlines of the file.",
+    "properties": [
+      "indentWidth",
+      "useTabs",
+      "newLineKind"
+    ]
+  }, {
+    "title": "Entries",
+    "description": "The indentation and spacing of the entries of a section.",
+    "properties": [
+      "indentEntries",
+      "spaceSurroundingEquals",
+      "alignEntries"
+    ]
+  }, {
+    "title": "Comments",
+    "description": "The spacing of comments.",
+    "properties": [
+      "comment.forceLeadingSpace"
+    ]
+  }],
+  "properties": {
+    "indentWidth": {
+      "description": "The number of spaces for an indent.",
+      "default": 2,
+      "type": "number"
+    },
+    "useTabs": {
+      "description": "Whether to indent with tabs instead of spaces.",
+      "default": false,
+      "type": "boolean",
+      "oneOf": [{
+        "const": true,
+        "description": "Uses tabs for indentation."
+      }, {
+        "const": false,
+        "description": "Uses spaces for indentation."
+      }],
+      "x-example": {
+        "input": [
+          "[core]",
+          "  editor = vim",
+          "  autocrlf = input"
+        ]
+      }
+    },
+    "newLineKind": {
+      "description": "The kind of newline to use.",
+      "type": "string",
+      "default": "lf",
+      "oneOf": [{
+        "const": "auto",
+        "description": "For each file, uses the newline kind found at the end of the last line."
+      }, {
+        "const": "crlf",
+        "description": "Uses carriage return, line feed."
+      }, {
+        "const": "lf",
+        "description": "Uses line feed."
+      }, {
+        "const": "system",
+        "description": "Uses the system standard (ex. crlf on Windows)."
+      }]
+    },
+    "indentEntries": {
+      "description": "Whether to indent the entries and comments of a section a level in from its header. Entries written above the first section header are never indented, and neither is a comment written at the margin directly above a section header, since it describes the section below it.",
+      "type": "string",
+      "default": "maintain",
+      "oneOf": [{
+        "const": "maintain",
+        "description": "Indents the entries of a section when its first entry was written further in than its header."
+      }, {
+        "const": "always",
+        "description": "Indents the entries of every section."
+      }, {
+        "const": "never",
+        "description": "Writes the entries of a section at the margin."
+      }],
+      "x-example": {
+        "input": [
+          "[server]",
+          "    host = 0.0.0.0",
+          "port = 8080",
+          "",
+          "[database]",
+          "url = postgres://localhost/app"
+        ]
+      }
+    },
+    "spaceSurroundingEquals": {
+      "description": "Whether to write a space on either side of the `=` of an entry. A key with a space in it always has them, since without them the line would read like a list of `name=value` pairs (ex. the hosts of an Ansible inventory), which are left as written.",
+      "type": "boolean",
+      "default": true,
+      "oneOf": [{
+        "const": true,
+        "description": "ex. `key = value`"
+      }, {
+        "const": false,
+        "description": "ex. `key=value`"
+      }],
+      "x-example": {
+        "input": [
+          "[server]",
+          "host=0.0.0.0",
+          "port   =   8080"
+        ]
+      }
+    },
+    "alignEntries": {
+      "description": "Whether to line up the `=` of consecutive entries. A blank line or a section header ends a run of consecutive entries, while a comment doesn't.",
+      "type": "boolean",
+      "default": false,
+      "oneOf": [{
+        "const": true,
+        "description": "Pads the keys of consecutive entries so their `=` line up."
+      }, {
+        "const": false,
+        "description": "Writes the `=` of an entry right after its key."
+      }],
+      "x-example": {
+        "input": [
+          "[server]",
+          "host = 0.0.0.0",
+          "port = 8080",
+          "max_connections = 100"
+        ]
+      }
+    },
+    "comment.forceLeadingSpace": {
+      "description": "Whether to add a space after the `;` or `#` that starts a comment. A comment starting with more than one `;` or `#` (ex. a banner) is left as written.",
+      "type": "boolean",
+      "default": false,
+      "oneOf": [{
+        "const": true,
+        "description": "ex. `;comment` becomes `; comment`"
+      }, {
+        "const": false,
+        "description": "Writes comments as they were written."
+      }],
+      "x-example": {
+        "input": [
+          ";extension=gd",
+          "#the server",
+          "[server]",
+          "host = 0.0.0.0"
+        ]
+      }
+    }
+  }
+}

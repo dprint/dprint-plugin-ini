@@ -1,0 +1,83 @@
+== should format comments ==
+  ; a comment
+# another comment
+[a]
+; about x
+x = 1
+  # about y
+y = 2
+
+[expect]
+; a comment
+# another comment
+[a]
+; about x
+x = 1
+# about y
+y = 2
+
+== should keep the text of comments ==
+;comment
+#comment
+;;;;;;;;;;;;;;;;;;;
+; Banner ;
+;;;;;;;;;;;;;;;;;;;
+;extension=bz2
+
+[expect]
+;comment
+#comment
+;;;;;;;;;;;;;;;;;;;
+; Banner ;
+;;;;;;;;;;;;;;;;;;;
+;extension=bz2
+
+== should keep comments at the margin above a section header in an indented section ==
+[a]
+  x = 1
+  ; about x
+# about b
+; also about b
+[b]
+  y = 2
+  ; at the end of b
+
+[expect]
+[a]
+  x = 1
+  ; about x
+# about b
+; also about b
+[b]
+  y = 2
+  ; at the end of b
+
+== should indent a comment separated from the next section header by a blank line ==
+[a]
+  x = 1
+# at the end of a
+
+[b]
+  y = 2
+
+[expect]
+[a]
+  x = 1
+  # at the end of a
+
+[b]
+  y = 2
+
+== should keep an indented comment above a section header indented ==
+[a]
+  x = 1
+  ; still about a
+[b]
+  y = 2
+
+[expect]
+[a]
+  x = 1
+  ; still about a
+[b]
+  y = 2

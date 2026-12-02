@@ -1,0 +1,28 @@
+~~ indentEntries: always ~~
+== should keep the indentation of a section where a line after a backslash would then read as part of a value ==
+[paths]
+root = .\
+name = value
+other   =   0
+[Other]
+x=1
+
+[expect]
+[paths]
+root = .\
+name = value
+other = 0
+[Other]
+  x = 1
+
+== should indent a section where the line after a backslash is part of the value either way ==
+[Service]
+ExecStart=/usr/bin/app \
+    --flag
+Type=simple
+
+[expect]
+[Service]
+  ExecStart = /usr/bin/app \
+    --flag
+  Type = simple

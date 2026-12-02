@@ -1,0 +1,12 @@
+~~ indentWidth: 0, indentEntries: always ~~
+== should still indent the lines of a value further than their entry ==
+[a]
+x = one
+    two
+y = 2
+
+[expect]
+[a]
+x = one
+ two
+y = 2

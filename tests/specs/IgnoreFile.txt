@@ -1,0 +1,21 @@
+== should leave a file with an ignore file comment ==
+; some comment
+; dprint-ignore-file
+[a]
+x   =   1
+
+[expect]
+; some comment
+; dprint-ignore-file
+[a]
+x   =   1
+
+== should only read the ignore file comment at the top ==
+[a]
+; dprint-ignore-file
+x   =   1
+
+[expect]
+[a]
+; dprint-ignore-file
+x = 1

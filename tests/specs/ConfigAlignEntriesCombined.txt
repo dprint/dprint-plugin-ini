@@ -1,0 +1,42 @@
+~~ alignEntries: true, indentEntries: always, useTabs: true, spaceSurroundingEquals: false ~~
+== should align within an indented section without spaces around equals ==
+[a]
+x=1
+long_name=2
+key with space = 3
+multi=one
+  two
+flag
+web1 host=1
+
+[expect]
+[a]
+	x             =1
+	long_name     =2
+	key with space = 3
+	multi         =one
+		two
+	flag
+	web1 host=1
+
+== should leave an entry without a key out of the alignment ==
+[a]
+=1
+long_name=2
+
+[expect]
+[a]
+	=1
+	long_name=2
+
+== should align the entries above the first section header separately ==
+a=1
+bbb=2
+[s]
+cc=3
+
+[expect]
+a  =1
+bbb=2
+[s]
+	cc=3

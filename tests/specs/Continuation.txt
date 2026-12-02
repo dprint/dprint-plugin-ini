@@ -1,0 +1,105 @@
+== should indent the lines of a value written over multiple lines ==
+[options]
+install_requires=
+      requests>=2
+      click
+          nested
+packages = find:
+
+[expect]
+[options]
+install_requires =
+  requests>=2
+  click
+      nested
+packages = find:
+
+== should read a line indented further than an entry as part of its value ==
+[a]
+x = 1
+    y = 2
+z = 3
+
+[expect]
+[a]
+x = 1
+  y = 2
+z = 3
+
+== should keep blank lines and comments within a value ==
+[a]
+x = first
+
+
+    second
+; between
+    third
+
+; after
+y = 2
+
+[expect]
+[a]
+x = first
+
+
+  second
+; between
+  third
+
+; after
+y = 2
+
+== should indent the lines of a value in an indented section ==
+[a]
+	x = one
+		two
+	y = 2
+
+[expect]
+[a]
+  x = one
+    two
+  y = 2
+
+== should keep the line after a backslash as it is ==
+[Service]
+ExecStart=/usr/bin/app \
+--flag=value \
+      --other=thing
+Environment=A=1
+
+[expect]
+[Service]
+ExecStart = /usr/bin/app \
+--flag=value \
+      --other=thing
+Environment = A=1
+
+== should not continue after an escaped backslash ==
+[a]
+x = C:\dir\\
+y=2
+
+[expect]
+[a]
+x = C:\dir\\
+y = 2
+
+== should keep a comment indented among the lines of a value ==
+[options]
+install_requires =
+    requests
+    # click
+    rich
+    # trailing comment, not part of the value
+y = 2
+
+[expect]
+[options]
+install_requires =
+  requests
+  # click
+  rich
+# trailing comment, not part of the value
+y = 2

@@ -1,0 +1,205 @@
+== should continue the value of an entry above the first section header ==
+key = first
+  second
+[a]
+
+[expect]
+key = first
+  second
+[a]
+
+== should continue the value of a key without a value ==
+[a]
+flag
+    more
+
+[expect]
+[a]
+flag
+  more
+
+== should continue a value at the end of the file ==
+[a]
+x = one
+      two
+      three
+
+[expect]
+[a]
+x = one
+  two
+  three
+
+== should keep the relative indentation of the lines of a value ==
+[a]
+script =
+    if x:
+        y()
+    else:
+            z()
+
+[expect]
+[a]
+script =
+  if x:
+      y()
+  else:
+          z()
+
+== should keep mixed tabs and spaces past the shared indentation ==
+[a]
+x = one
+	  two
+	three
+
+[expect]
+[a]
+x = one
+    two
+  three
+
+== should keep lines of a value that look like other lines ==
+[a]
+x = one
+  [not a section]
+  key = not an entry
+  ;not a comment between lines
+  last
+
+[expect]
+[a]
+x = one
+  [not a section]
+  key = not an entry
+  ;not a comment between lines
+  last
+
+== should end a value at a blank line when no indented line follows ==
+[a]
+x = one
+  two
+
+y = 2
+
+[expect]
+[a]
+x = one
+  two
+
+y = 2
+
+== should keep many blank lines within a value ==
+[a]
+x = one
+
+
+
+  two
+
+[expect]
+[a]
+x = one
+
+
+
+  two
+
+== should end a value at a section header ==
+[a]
+x = one
+  two
+[b]
+  y = 2
+
+[expect]
+[a]
+x = one
+  two
+[b]
+  y = 2
+
+== should read lines of a value relative to an indented entry ==
+[a]
+    x = one
+      two
+    y = 2
+
+[expect]
+[a]
+  x = one
+    two
+  y = 2
+
+== should keep a chain of backslashes ==
+[a]
+x = one \
+  two \
+three \
+    four
+y = 2
+
+[expect]
+[a]
+x = one \
+  two \
+three \
+    four
+y = 2
+
+== should keep a blank line after a backslash ==
+[a]
+x = one \
+
+y = 2
+
+[expect]
+[a]
+x = one \
+
+y = 2
+
+== should keep a backslash at the end of the file ==
+[a]
+x = one \
+
+[expect]
+[a]
+x = one \
+
+== should continue after three backslashes but not two ==
+[a]
+x = a\\\
+b=1
+y = c\\
+z=2
+
+[expect]
+[a]
+x = a\\\
+b=1
+y = c\\
+z = 2
+
+== should read indented lines after a backslash continuation as more of the value ==
+[a]
+x = one \
+two
+    three
+y = 2
+
+[expect]
+[a]
+x = one \
+two
+  three
+y = 2
+
+== should continue a key without a value after a backslash ==
+[a]
+flag \
+x=1
+
+[expect]
+[a]
+flag \
+x=1

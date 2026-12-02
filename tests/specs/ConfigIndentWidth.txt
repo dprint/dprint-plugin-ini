@@ -1,0 +1,10 @@
+~~ indentWidth: 4 ~~
+== should indent by the indent width ==
+[a]
+	x = 1
+	  more
+
+[expect]
+[a]
+    x = 1
+        more

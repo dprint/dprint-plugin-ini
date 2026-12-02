@@ -1,0 +1,22 @@
+~~ spaceSurroundingEquals: false ~~
+== should not write spaces around equals ==
+[a]
+x = 1
+y=2
+z   =
+= w
+
+[expect]
+[a]
+x=1
+y=2
+z=
+=w
+
+== should keep spaces around the equals of a key with a space ==
+[Fonts]
+Arial Bold   =   arialbd.ttf
+
+[expect]
+[Fonts]
+Arial Bold = arialbd.ttf

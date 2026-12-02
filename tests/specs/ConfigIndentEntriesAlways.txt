@@ -1,0 +1,24 @@
+~~ indentEntries: always ~~
+== should indent the entries and comments of every section ==
+; top
+root = true
+
+[a]
+; about x
+x = 1
+  more
+; about b
+[b]
+y = 2
+
+[expect]
+; top
+root = true
+
+[a]
+  ; about x
+  x = 1
+    more
+; about b
+[b]
+  y = 2

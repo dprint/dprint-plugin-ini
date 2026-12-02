@@ -1,0 +1,20 @@
+~~ useTabs: true ~~
+== should indent with tabs, except in a section where a line after a backslash would then read as part of a value ==
+[core]
+  editor = vim
+  excludesfile = a \
+  b
+[alias]
+  lg = log
+      --graph
+        --oneline
+
+[expect]
+[core]
+  editor = vim
+  excludesfile = a \
+  b
+[alias]
+	lg = log
+		--graph
+		  --oneline

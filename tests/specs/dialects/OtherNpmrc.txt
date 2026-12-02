@@ -1,0 +1,12 @@
+-- .npmrc --
+== should format an npmrc, keeping the keys with a colon as they are ==
+registry=https://registry.npmjs.org/
+@scope:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+save-exact = true
+
+[expect]
+registry = https://registry.npmjs.org/
+@scope:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+save-exact = true

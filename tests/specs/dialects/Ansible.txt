@@ -1,0 +1,46 @@
+-- inventory.ini --
+== should format an Ansible inventory without changing its hosts ==
+mail.example.com
+
+[webservers]
+foo.example.com
+bar.example.com:2222
+web[01:50].example.com
+jumper ansible_port=5555 ansible_host=192.0.2.50
+
+[dbservers]
+one.example.com   ansible_user=admin
+
+[atlanta]
+host1 http_port=80 maxRequestsPerChild=808
+
+[atlanta:vars]
+ntp_server=ntp.atlanta.example.com
+proxy   =   proxy.atlanta.example.com
+
+[southeast:children]
+atlanta
+raleigh
+
+[expect]
+mail.example.com
+
+[webservers]
+foo.example.com
+bar.example.com:2222
+web[01:50].example.com
+jumper ansible_port=5555 ansible_host=192.0.2.50
+
+[dbservers]
+one.example.com   ansible_user=admin
+
+[atlanta]
+host1 http_port=80 maxRequestsPerChild=808
+
+[atlanta:vars]
+ntp_server = ntp.atlanta.example.com
+proxy = proxy.atlanta.example.com
+
+[southeast:children]
+atlanta
+raleigh

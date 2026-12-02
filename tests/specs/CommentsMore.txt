@@ -1,0 +1,107 @@
+== should format a file of only comments ==
+   ; one
+	# two
+;three
+
+[expect]
+; one
+# two
+;three
+
+== should keep both kinds of comments ==
+# hash
+; semicolon
+#; both
+;# both
+
+[expect]
+# hash
+; semicolon
+#; both
+;# both
+
+== should keep comments that look like other lines ==
+;[commented.section]
+#key = value
+; key=value
+
+[expect]
+;[commented.section]
+#key = value
+; key=value
+
+== should keep a comment ending in a backslash on its own ==
+[a]
+; a comment \
+x=1
+
+[expect]
+[a]
+; a comment \
+x = 1
+
+== should indent comments in an indented section ==
+[a]
+  x = 1
+; at the margin between entries
+  y = 2
+	# a tab
+; at the end of the file
+
+[expect]
+[a]
+  x = 1
+  ; at the margin between entries
+  y = 2
+  # a tab
+  ; at the end of the file
+
+== should decide by the first entry rather than the first comment ==
+[a]
+  ; indented comment
+x = 1
+
+[expect]
+[a]
+; indented comment
+x = 1
+
+== should keep a block of comments at the margin above a section header ==
+[a]
+  x = 1
+; one
+; two
+; three
+[b]
+  y = 2
+
+[expect]
+[a]
+  x = 1
+; one
+; two
+; three
+[b]
+  y = 2
+
+== should keep the comments above the first section header at the margin ==
+  ; heading
+x = 1
+  ; more
+[a]
+  y = 2
+
+[expect]
+; heading
+x = 1
+; more
+[a]
+  y = 2
+
+== should keep unicode in comments ==
+; größe 日本語 🎉
+[a]
+
+[expect]
+; größe 日本語 🎉
+[a]

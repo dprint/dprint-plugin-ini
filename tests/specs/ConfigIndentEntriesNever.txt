@@ -1,0 +1,16 @@
+~~ indentEntries: never ~~
+== should not indent the entries of any section ==
+[a]
+  ; about x
+  x = 1
+    more
+[b]
+	y = 2
+
+[expect]
+[a]
+; about x
+x = 1
+  more
+[b]
+y = 2
