@@ -1,6 +1,6 @@
 # dprint-plugin-ini
 
-[![npm version](https://img.shields.io/npm/v/@dprint/ini.svg)](https://www.npmjs.com/package/@dprint/ini) [![CI](https://github.com/dprint/dprint-plugin-ini/workflows/CI/badge.svg)](https://github.com/dprint/dprint-plugin-ini/actions?query=workflow%3ACI)
+[![](https://img.shields.io/crates/v/dprint-plugin-ini.svg)](https://crates.io/crates/dprint-plugin-ini) [![npm version](https://img.shields.io/npm/v/@dprint/ini.svg)](https://www.npmjs.com/package/@dprint/ini) [![CI](https://github.com/dprint/dprint-plugin-ini/workflows/CI/badge.svg)](https://github.com/dprint/dprint-plugin-ini/actions?query=workflow%3ACI)
 
 INI formatting plugin for [dprint](https://github.com/dprint/dprint), with its own INI parser.
 
