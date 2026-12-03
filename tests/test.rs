@@ -110,6 +110,45 @@ fn should_keep_whitespace_after_backslash() {
 }
 
 #[test]
+fn should_quickly_format_large_files() {
+  let config = ConfigurationBuilder::new().align_entries(true).build();
+  let texts = [
+    // each comment once looked ahead through the comments after it for a section header
+    format!(
+      "[a]
+x = 1
+{}[b]
+",
+      "; comment
+"
+      .repeat(50_000)
+    ),
+    format!(
+      "[a]
+{}",
+      "key   =   value
+"
+      .repeat(50_000)
+    ),
+    format!(
+      "[a]
+key =
+{}",
+      "    line
+"
+      .repeat(50_000)
+    ),
+  ];
+  for text in texts {
+    let start = std::time::Instant::now();
+    format_text(Path::new("file.ini"), &text, &config).unwrap();
+    let middle = text.len() / 2;
+    format_text_range(Path::new("file.ini"), &text, middle..middle, &config).unwrap();
+    assert!(start.elapsed().as_secs() < 5, "took {:?}", start.elapsed());
+  }
+}
+
+#[test]
 fn should_use_global_config() {
   let global_config = GlobalConfiguration {
     use_tabs: Some(true),

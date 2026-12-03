@@ -28,6 +28,7 @@ pub fn generate_items(document: &Document, source: &str, config: &Configuration)
     } else {
       vec![0; document.items.len()]
     },
+    margin_comments: margin_comments_before_headers(&document.items),
   };
   let section_indents = section_indents(&document.items, config.indent_entries);
   let mut texts = (0..document.items.len())
@@ -70,6 +71,7 @@ struct Context<'a> {
   config: &'a Configuration,
   value_indent_unit: &'a str,
   key_widths: Vec<usize>,
+  margin_comments: Vec<bool>,
 }
 
 impl Context<'_> {
@@ -78,7 +80,7 @@ impl Context<'_> {
     match &self.items[index].kind {
       ItemKind::Comment(comment) => {
         let indent = match indent {
-          Indent::Section(_) if is_at_margin_before_header(self.items, index) => "",
+          Indent::Section(_) if self.margin_comments[index] => "",
           Indent::Section(indent) => indent,
           Indent::Original => comment.indent,
         };
@@ -210,27 +212,26 @@ fn section_indents(items: &[Item], indent_entries: IndentKind) -> Vec<bool> {
   indents
 }
 
-/// Whether the comment was written at the margin directly above a section header (allowing other
-/// comments in between), where it describes the section below it rather than belonging to the one
-/// it's in.
-fn is_at_margin_before_header(items: &[Item], index: usize) -> bool {
-  let ItemKind::Comment(comment) = &items[index].kind else {
-    return false;
-  };
-  if !comment.indent.is_empty() {
-    return false;
-  }
-  for item in &items[index + 1..] {
-    if item.blank_line_before {
-      return false;
+/// Whether each item is a comment written at the margin directly above a section header (allowing
+/// other comments in between), where it describes the section below it rather than belonging to the
+/// one it's in.
+fn margin_comments_before_headers(items: &[Item]) -> Vec<bool> {
+  let mut result = vec![false; items.len()];
+  // whether the items from the next one on are comments that reach a section header without a blank
+  // line between them
+  let mut reaches_header = false;
+  for (index, item) in items.iter().enumerate().rev() {
+    if let ItemKind::Comment(comment) = &item.kind {
+      result[index] = comment.indent.is_empty() && reaches_header;
     }
-    match item.kind {
-      ItemKind::Comment(_) => {}
-      ItemKind::SectionHeader(_) => return true,
-      ItemKind::Entry(_) => return false,
-    }
+    reaches_header = !item.blank_line_before
+      && match item.kind {
+        ItemKind::SectionHeader(_) => true,
+        ItemKind::Comment(_) => reaches_header,
+        ItemKind::Entry(_) => false,
+      };
   }
-  false
+  result
 }
 
 /// The width to pad the key of each entry to so that the `=` of consecutive entries line up.
