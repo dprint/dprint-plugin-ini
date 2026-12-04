@@ -1,6 +1,7 @@
 use std::path::Path;
 
 use dprint_core::configuration::resolve_new_line_kind;
+use dprint_core::plugins::is_same_text;
 
 use crate::ast::Document;
 use crate::ast::ItemKind;
@@ -33,17 +34,6 @@ pub fn format_text(_file_path: &Path, text: &str, config: &Configuration) -> Res
   } else {
     Some(result)
   })
-}
-
-/// Whether the formatted text is the same as the text, which it usually is since most files are
-/// already formatted (and dprint formats its output again to check it's stable).
-pub(crate) fn is_same_text(formatted: &str, text: &str) -> bool {
-  if cfg!(target_arch = "wasm32") {
-    // comparing slices calls `memcmp`, which compares a byte at a time in wasm
-    is_same_by_chunks(formatted.as_bytes(), text.as_bytes())
-  } else {
-    formatted == text
-  }
 }
 
 /// Parses the text, rendering a syntax error with the line it's on.
@@ -95,41 +85,10 @@ pub(crate) fn push_lines(result: &mut String, text: &str, new_line: &str) {
   }
 }
 
-/// Whether the bytes are the same, comparing them 16 at a time, since arrays of a known size are
-/// compared many bytes at a time.
-fn is_same_by_chunks(a: &[u8], b: &[u8]) -> bool {
-  if a.len() != b.len() {
-    return false;
-  }
-  let (a_chunks, a_rest) = a.as_chunks::<16>();
-  let (b_chunks, b_rest) = b.as_chunks::<16>();
-  a_chunks
-    .iter()
-    .zip(b_chunks)
-    .all(|(a_chunk, b_chunk)| a_chunk == b_chunk)
-    && a_rest == b_rest
-}
-
 #[cfg(test)]
 mod test {
   use super::*;
   use crate::configuration::ConfigurationBuilder;
-
-  #[test]
-  fn compares_by_chunks_like_comparing_slices() {
-    let text = (0..100u8).collect::<Vec<_>>();
-    for len in 0..text.len() {
-      let a = &text[..len];
-      assert!(is_same_by_chunks(a, a));
-      assert!(!is_same_by_chunks(a, &text[..len + 1]));
-      // a difference at every position, so it's in a chunk and in the remainder
-      for at in 0..len {
-        let mut b = a.to_vec();
-        b[at] ^= 1;
-        assert!(!is_same_by_chunks(a, &b), "{len} {at}");
-      }
-    }
-  }
 
   #[test]
   fn strips_bom() {
