@@ -46,9 +46,16 @@ pub fn generate_items(document: &Document, source: &str, config: &Configuration)
   // which can leave the readers that don't (ex. Python's `configparser`) reading a re-indented line
   // as part of the value above it, so a section where that happens keeps its indentation
   for section in sections(&document.items) {
+    // the lines between the items are blank, so a section whose items are as they were reads the same
+    if section
+      .clone()
+      .all(|index| texts[index] == source[document.items[index].range.clone()])
+    {
+      continue;
+    }
     let original = &source[document.items[section.start].range.start..document.items[section.end - 1].range.end];
-    let formatted = texts[section.clone()].join("\n");
-    if continuation_lines(original) != continuation_lines(&formatted) {
+    let formatted = texts[section.clone()].iter().flat_map(|text| text.lines());
+    if !continuation_lines(original.lines()).eq(continuation_lines(formatted)) {
       for index in section {
         texts[index] = context.generate_item(index, Indent::Original);
       }
@@ -287,25 +294,22 @@ fn sections(items: &[Item]) -> Vec<Range<usize>> {
 
 /// Whether each line that isn't blank or a comment continues the value above it, the way Python's
 /// `configparser` reads them: when it's indented further than the entry the value belongs to.
-fn continuation_lines(text: &str) -> Vec<bool> {
-  let mut lines = Vec::new();
+fn continuation_lines<'a>(lines: impl Iterator<Item = &'a str>) -> impl Iterator<Item = bool> {
   let mut in_entry = false;
   let mut entry_indent = 0;
-  for line in text.lines() {
+  lines.filter_map(move |line| {
     let trimmed = line.trim();
     if trimmed.is_empty() || trimmed.starts_with([';', '#']) {
-      continue;
+      return None;
     }
     let indent = line.chars().take_while(|c| c.is_whitespace()).count();
     if in_entry && indent > entry_indent {
-      lines.push(true);
-      continue;
+      return Some(true);
     }
-    lines.push(false);
     entry_indent = indent;
     in_entry = !(trimmed.starts_with('[') && trimmed.ends_with(']') && trimmed.len() > 2);
-  }
-  lines
+    Some(false)
+  })
 }
 
 fn shared_prefix<'a>(a: &'a str, b: &'a str) -> &'a str {
