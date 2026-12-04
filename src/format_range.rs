@@ -12,6 +12,7 @@ use crate::configuration::Configuration;
 use crate::error::FormatError;
 use crate::format_text::format_text;
 use crate::format_text::is_ignored_file;
+use crate::format_text::is_same_text;
 use crate::format_text::parse;
 use crate::format_text::push_lines;
 use crate::format_text::strip_bom;
@@ -82,10 +83,18 @@ pub fn format_text_range(
     let is_same = parse(strip_bom(&result)).is_ok_and(|document| self::structure(&document) == structure)
       && format_text(file_path, &result, config)?.as_ref().unwrap_or(&result) == &formatted;
     if is_same {
-      return Ok(if result == text { None } else { Some(result) });
+      return Ok(if is_same_text(&result, text) {
+        None
+      } else {
+        Some(result)
+      });
     }
   }
-  Ok(if formatted == text { None } else { Some(formatted) })
+  Ok(if is_same_text(&formatted, text) {
+    None
+  } else {
+    Some(formatted)
+  })
 }
 
 /// The kind of each item along with the kinds of the lines that continue it.
