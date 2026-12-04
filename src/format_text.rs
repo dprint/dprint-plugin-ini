@@ -20,16 +20,12 @@ pub fn format_text(_file_path: &Path, text: &str, config: &Configuration) -> Res
 
   let new_line = resolve_new_line_kind(body, config.new_line_kind);
   let mut result = String::with_capacity(body.len());
-  for (index, (item, item_text)) in document
-    .items
-    .iter()
-    .zip(generate_items(&document, body, config))
-    .enumerate()
-  {
+  let item_texts = generate_items(&document, body, config);
+  for (index, (item, item_text)) in document.items.iter().zip(item_texts.iter()).enumerate() {
     if index > 0 && item.blank_line_before {
       result.push_str(new_line);
     }
-    push_lines(&mut result, &item_text, new_line);
+    push_lines(&mut result, item_text, new_line);
     result.push_str(new_line);
   }
   Ok(if is_same_text(&result, text) {

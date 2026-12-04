@@ -8,7 +8,7 @@ use crate::configuration::IndentKind;
 ///
 /// Items are formatted independently of the blank lines around them, which is what lets a range of
 /// them be formatted on their own.
-pub fn generate_items(document: &Document, source: &str, config: &Configuration) -> Vec<String> {
+pub fn generate_items(document: &Document, source: &str, config: &Configuration) -> ItemTexts {
   let indent_unit = if config.use_tabs {
     "\t".to_string()
   } else {
@@ -31,16 +31,17 @@ pub fn generate_items(document: &Document, source: &str, config: &Configuration)
     margin_comments: margin_comments_before_headers(&document.items),
   };
   let section_indents = section_indents(&document.items, config.indent_entries);
-  let mut texts = (0..document.items.len())
-    .map(|index| {
-      let indent = if section_indents[index] {
-        indent_unit.as_str()
-      } else {
-        ""
-      };
-      context.generate_item(index, Indent::Section(indent))
-    })
-    .collect::<Vec<_>>();
+  // the items usually format to about as long as they were, plus the spaces around an `=`
+  let mut texts = ItemTexts {
+    text: String::with_capacity(source.len() + document.items.len() * 2),
+    ranges: Vec::with_capacity(document.items.len()),
+  };
+  for (index, is_indented) in section_indents.into_iter().enumerate() {
+    let indent = if is_indented { indent_unit.as_str() } else { "" };
+    let start = texts.text.len();
+    context.generate_item(&mut texts.text, index, Indent::Section(indent));
+    texts.ranges.push(start..texts.text.len());
+  }
 
   // the line after one ending in a backslash is kept as it is for the readers that join the two,
   // which can leave the readers that don't (ex. Python's `configparser`) reading a re-indented line
@@ -54,14 +55,36 @@ pub fn generate_items(document: &Document, source: &str, config: &Configuration)
       continue;
     }
     let original = &source[document.items[section.start].range.start..document.items[section.end - 1].range.end];
-    let formatted = texts[section.clone()].iter().flat_map(|text| text.lines());
+    let formatted = section.clone().flat_map(|index| texts[index].lines());
     if !continuation_lines(original.lines()).eq(continuation_lines(formatted)) {
       for index in section {
-        texts[index] = context.generate_item(index, Indent::Original);
+        let start = texts.text.len();
+        context.generate_item(&mut texts.text, index, Indent::Original);
+        texts.ranges[index] = start..texts.text.len();
       }
     }
   }
   texts
+}
+
+/// The formatted text of each item, all in one string.
+pub struct ItemTexts {
+  text: String,
+  ranges: Vec<Range<usize>>,
+}
+
+impl ItemTexts {
+  pub fn iter(&self) -> impl Iterator<Item = &str> {
+    self.ranges.iter().map(|range| &self.text[range.clone()])
+  }
+}
+
+impl std::ops::Index<usize> for ItemTexts {
+  type Output = str;
+
+  fn index(&self, index: usize) -> &str {
+    &self.text[self.ranges[index].clone()]
+  }
 }
 
 /// Where to indent the lines of an item.
@@ -82,8 +105,7 @@ struct Context<'a> {
 }
 
 impl Context<'_> {
-  fn generate_item(&self, index: usize, indent: Indent) -> String {
-    let mut text = String::new();
+  fn generate_item(&self, text: &mut String, index: usize, indent: Indent) {
     match &self.items[index].kind {
       ItemKind::Comment(comment) => {
         let indent = match indent {
@@ -91,12 +113,11 @@ impl Context<'_> {
           Indent::Section(indent) => indent,
           Indent::Original => comment.indent,
         };
-        write_comment(&mut text, indent, comment, self.config);
+        write_comment(text, indent, comment, self.config);
       }
       ItemKind::SectionHeader(header) => text.push_str(header.text),
-      ItemKind::Entry(entry) => self.write_entry(&mut text, indent, entry, self.key_widths[index]),
+      ItemKind::Entry(entry) => self.write_entry(text, indent, entry, self.key_widths[index]),
     }
-    text
   }
 
   fn write_entry(&self, text: &mut String, indent: Indent, entry: &Entry, key_width: usize) {
