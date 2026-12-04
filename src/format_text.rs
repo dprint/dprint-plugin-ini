@@ -87,6 +87,10 @@ pub(crate) fn strip_bom(text: &str) -> &str {
 
 /// Pushes text whose lines are separated by `\n`, separating them by `new_line` instead.
 pub(crate) fn push_lines(result: &mut String, text: &str, new_line: &str) {
+  if new_line == "\n" {
+    result.push_str(text);
+    return;
+  }
   for (index, line) in text.split('\n').enumerate() {
     if index > 0 {
       result.push_str(new_line);
