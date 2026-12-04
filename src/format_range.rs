@@ -12,11 +12,11 @@ use crate::configuration::Configuration;
 use crate::error::FormatError;
 use crate::format_text::format_text;
 use crate::format_text::is_ignored_file;
-use crate::format_text::is_same_text;
 use crate::format_text::parse;
 use crate::format_text::push_lines;
 use crate::format_text::strip_bom;
 use crate::generation::generate_items;
+use dprint_core::plugins::is_same_text;
 
 /// Formats only the comments, section headers and entries that the provided byte range touches.
 ///
