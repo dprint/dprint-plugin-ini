@@ -163,15 +163,18 @@ fn is_quoted(text: &str) -> bool {
 }
 
 fn split_lines(text: &str) -> Vec<Line<'_>> {
+  // the newline at the end of the file ends its last line rather than starting another
+  let text = text.strip_suffix('\n').unwrap_or(text);
   let mut lines = Vec::new();
   let mut start = 0;
-  // the newline at the end of the file ends its last line rather than starting another
-  for line in text.strip_suffix('\n').unwrap_or(text).split('\n') {
+  // `memchr_iter` finds the newlines many bytes at a time, which `split` doesn't for short lines
+  for end in memchr::memchr_iter(b'\n', text.as_bytes()).chain([text.len()]) {
+    let line = &text[start..end];
     lines.push(Line {
       start,
       text: line.strip_suffix('\r').unwrap_or(line),
     });
-    start += line.len() + 1;
+    start = end + 1;
   }
   lines
 }
