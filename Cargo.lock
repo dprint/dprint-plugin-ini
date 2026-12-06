@@ -111,7 +111,7 @@ dependencies = [
 
 [[package]]
 name = "dprint-plugin-ini"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "dprint-core",
  "dprint-development",
