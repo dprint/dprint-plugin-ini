@@ -36,3 +36,27 @@ size = 2
 [a]
 größe = 1
 size  = 2
+
+== should pad by display width for wide characters ==
+[a]
+名前 = 1
+size = 2
+x = 3
+
+[expect]
+[a]
+名前 = 1
+size = 2
+x    = 3
+
+== should not count combining marks ==
+[a]
+café = 1
+cafe = 2
+ca = 3
+
+[expect]
+[a]
+café = 1
+cafe = 2
+ca   = 3
