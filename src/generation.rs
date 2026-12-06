@@ -328,9 +328,15 @@ fn continuation_lines<'a>(lines: impl Iterator<Item = &'a str>) -> impl Iterator
       return Some(true);
     }
     entry_indent = indent;
-    in_entry = !(trimmed.starts_with('[') && trimmed.ends_with(']') && trimmed.len() > 2);
+    in_entry = !is_configparser_section_header(trimmed);
     Some(false)
   })
+}
+
+/// Whether `configparser` reads the line as a section header: a `[` followed by at least one
+/// character and a `]`, with anything after the last `]` (ex. `[s] ; comment`) ignored.
+fn is_configparser_section_header(trimmed: &str) -> bool {
+  trimmed.starts_with('[') && trimmed.rfind(']').is_some_and(|index| index > 1)
 }
 
 fn shared_prefix<'a>(a: &'a str, b: &'a str) -> &'a str {

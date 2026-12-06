@@ -22,3 +22,13 @@ root = true
 ; about b
 [b]
   y = 2
+
+== should indent a section whose header has a comment after it ==
+[s] ; comment
+a = 1
+  more
+
+[expect]
+[s] ; comment
+  a = 1
+    more

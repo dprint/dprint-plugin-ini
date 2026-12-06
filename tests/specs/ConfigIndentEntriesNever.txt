@@ -14,3 +14,17 @@ x = 1
   more
 [b]
 y = 2
+
+== should remove the indentation of a section whose header has a comment after it ==
+[s] ; comment
+  a = 1
+    more
+[t]	# another
+  b = 2
+
+[expect]
+[s] ; comment
+a = 1
+  more
+[t]	# another
+b = 2
