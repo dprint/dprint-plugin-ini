@@ -1,5 +1,7 @@
 use std::ops::Range;
 
+use unicode_width::UnicodeWidthStr;
+
 use crate::ast::*;
 use crate::configuration::Configuration;
 use crate::configuration::IndentKind;
@@ -129,7 +131,7 @@ impl Context<'_> {
     match &entry.kind {
       EntryKind::KeyValue { key, value } => {
         text.push_str(key);
-        for _ in key.chars().count()..key_width {
+        for _ in key.width()..key_width {
           text.push(' ');
         }
         // without spaces, a key with a space in it would read like a list of `name=value` pairs
@@ -290,7 +292,7 @@ fn aligned_key_widths(items: &[Item]) -> Vec<usize> {
       ..
     }) = items.get(index)
     {
-      widths[index] = key.chars().count();
+      widths[index] = key.width();
     }
   }
   widths
