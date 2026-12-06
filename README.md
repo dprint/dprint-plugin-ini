@@ -36,7 +36,7 @@ To add configuration, specify an `"ini"` key in your dprint.json:
 | --------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `indentWidth`               | `2`        | The number of spaces for an indent.                                                                                                                |
 | `useTabs`                   | `false`    | Whether to indent with tabs.                                                                                                                       |
-| `newLineKind`               | `lf`       | The kind of newline: `auto`, `crlf`, `lf` or `system`.                                                                                             |
+| `newLineKind`               | `lf`       | The kind of newline: `auto`, `crlf` or `lf`.                                                                                                       |
 | `indentEntries`             | `maintain` | Whether to indent the entries of a section: `maintain` (when its first entry was written indented), `always` or `never`.                           |
 | `spaceSurroundingEquals`    | `true`     | Whether to write a space on either side of the `=` of an entry (`key = value` or `key=value`).                                                     |
 | `alignEntries`              | `false`    | Whether to line up the `=` of consecutive entries. A blank line or a section header ends a run of them.                                            |
