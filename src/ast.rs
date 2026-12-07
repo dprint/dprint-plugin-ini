@@ -40,6 +40,12 @@ impl Comment<'_> {
   pub fn is_ignore_file(&self) -> bool {
     is_directive(self.text, "dprint-ignore-file")
   }
+
+  /// Whether this is a `dprint-ignore` comment, which leaves the item below it as it is, or the
+  /// whole section when that item is a section header.
+  pub fn is_ignore(&self) -> bool {
+    is_directive(self.text, "dprint-ignore")
+  }
 }
 
 /// A line starting with `[`, like `[section]` or `[remote "origin"]`.

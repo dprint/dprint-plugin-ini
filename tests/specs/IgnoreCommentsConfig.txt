@@ -1,0 +1,26 @@
+~~ alignEntries: true, indentEntries: always ~~
+== should leave an ignored entry out of the alignment of the entries around it ==
+[a]
+x=1
+; dprint-ignore
+a_much_longer_key = 2
+yy=3
+
+[expect]
+[a]
+x  = 1
+; dprint-ignore
+a_much_longer_key = 2
+yy = 3
+
+== should keep the indentation of a section where indenting would continue an ignored entry ==
+[a]
+; dprint-ignore
+x   =   1
+y=2
+
+[expect]
+[a]
+; dprint-ignore
+x   =   1
+y = 2
