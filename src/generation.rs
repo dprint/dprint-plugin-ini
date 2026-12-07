@@ -12,7 +12,6 @@ use crate::configuration::IndentKind;
 /// them be formatted on their own. An item below a `dprint-ignore` comment, or in a section whose
 /// header is, is written as it was.
 pub fn generate_items(document: &Document, source: &str, config: &Configuration, use_tabs: bool) -> ItemTexts {
-  let ignored = ignored_items(&document.items);
   let indent_unit = if use_tabs {
     "\t".to_string()
   } else {
@@ -29,19 +28,17 @@ pub fn generate_items(document: &Document, source: &str, config: &Configuration,
       indent_unit.as_str()
     },
     key_widths: if config.align_entries {
-      aligned_key_widths(&document.items, &ignored)
+      aligned_key_widths(&document.items)
     } else {
       vec![0; document.items.len()]
     },
     margin_comments: margin_comments_before_headers(&document.items),
-    ignored: &ignored,
   };
   let section_indents = section_indents(&document.items, config.indent_entries);
   // the items usually format to about as long as they were, plus the spaces around an `=`
   let mut texts = ItemTexts {
     text: String::with_capacity(source.len() + document.items.len() * 2),
     ranges: Vec::with_capacity(document.items.len()),
-    ignored: Vec::new(),
   };
   for (index, is_indented) in section_indents.into_iter().enumerate() {
     let indent = if is_indented { indent_unit.as_str() } else { "" };
@@ -71,7 +68,6 @@ pub fn generate_items(document: &Document, source: &str, config: &Configuration,
       }
     }
   }
-  texts.ignored = ignored;
   texts
 }
 
@@ -79,18 +75,11 @@ pub fn generate_items(document: &Document, source: &str, config: &Configuration,
 pub struct ItemTexts {
   text: String,
   ranges: Vec<Range<usize>>,
-  ignored: Vec<bool>,
 }
 
 impl ItemTexts {
   pub fn iter(&self) -> impl Iterator<Item = &str> {
     self.ranges.iter().map(|range| &self.text[range.clone()])
-  }
-
-  /// Whether the item is written as it was, being below a `dprint-ignore` comment or in a section
-  /// whose header is.
-  pub fn is_ignored(&self, index: usize) -> bool {
-    is_ignored(&self.ignored, index)
   }
 }
 
@@ -118,12 +107,11 @@ struct Context<'a> {
   value_indent_unit: &'a str,
   key_widths: Vec<usize>,
   margin_comments: Vec<bool>,
-  ignored: &'a [bool],
 }
 
 impl Context<'_> {
   fn generate_item(&self, text: &mut String, index: usize, indent: Indent) {
-    if is_ignored(self.ignored, index) {
+    if self.items[index].ignored {
       push_source_lines(text, &self.source[self.items[index].range.clone()]);
       return;
     }
@@ -221,42 +209,6 @@ fn write_comment(text: &mut String, indent: &str, comment: &Comment, config: &Co
   text.push_str(rest);
 }
 
-/// Whether each item is written as it was: the item below a `dprint-ignore` comment, or all of the
-/// items of a section when that item is its header.
-///
-/// Empty when there are no `dprint-ignore` comments, as in most files, so that they don't allocate
-/// for it (see `is_ignored`).
-fn ignored_items(items: &[Item]) -> Vec<bool> {
-  let mut ignored = Vec::new();
-  for (index, item) in items.iter().enumerate() {
-    let ItemKind::Comment(comment) = &item.kind else {
-      continue;
-    };
-    let Some(next) = items.get(index + 1).filter(|_| comment.is_ignore()) else {
-      continue;
-    };
-    let start = index + 1;
-    let end = match next.kind {
-      ItemKind::SectionHeader(_) => items[start + 1..]
-        .iter()
-        .position(|item| matches!(item.kind, ItemKind::SectionHeader(_)))
-        .map(|position| start + 1 + position)
-        .unwrap_or(items.len()),
-      _ => start + 1,
-    };
-    if ignored.is_empty() {
-      ignored = vec![false; items.len()];
-    }
-    ignored[start..end].fill(true);
-  }
-  ignored
-}
-
-/// Whether the item is written as it was, by the result of `ignored_items`.
-fn is_ignored(ignored: &[bool], index: usize) -> bool {
-  ignored.get(index).copied().unwrap_or(false)
-}
-
 /// Whether the entries and comments of each item's section are indented.
 fn section_indents(items: &[Item], indent_entries: IndentKind) -> Vec<bool> {
   let mut indents = vec![false; items.len()];
@@ -324,7 +276,7 @@ fn margin_comments_before_headers(items: &[Item]) -> Vec<bool> {
 /// A blank line or a section header ends a run of consecutive entries, while a comment doesn't. An
 /// entry without a key is left out, since padding it would indent it, and an indented line reads
 /// as part of the value above it. So is an ignored entry, which is written as it was.
-fn aligned_key_widths(items: &[Item], ignored: &[bool]) -> Vec<usize> {
+fn aligned_key_widths(items: &[Item]) -> Vec<usize> {
   let mut widths = vec![0; items.len()];
   let mut run_start = 0;
   for index in 0..=items.len() {
@@ -340,13 +292,13 @@ fn aligned_key_widths(items: &[Item], ignored: &[bool]) -> Vec<usize> {
       run_start = index;
     }
     if let Some(Item {
+      ignored: false,
       kind: ItemKind::Entry(Entry {
         kind: EntryKind::KeyValue { key, .. },
         ..
       }),
       ..
     }) = items.get(index)
-      && !is_ignored(ignored, index)
     {
       widths[index] = key.width();
     }

@@ -23,7 +23,7 @@ pub fn format_text(file_path: &Path, text: &str, config: &Configuration) -> Resu
   let mut result = String::with_capacity(body.len());
   let item_texts = generate_items(&document, body, config, config.use_tabs_for(file_path));
   for (index, (item, item_text)) in document.items.iter().zip(item_texts.iter()).enumerate() {
-    if index > 0 && item_texts.is_ignored(index - 1) && item_texts.is_ignored(index) {
+    if index > 0 && item.ignored && document.items[index - 1].ignored {
       // the blank lines within an ignored section are kept as they were too
       push_blank_lines_between(
         &mut result,

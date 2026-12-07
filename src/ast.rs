@@ -19,6 +19,9 @@ pub struct Item<'a> {
   pub range: Range<usize>,
   /// Whether there are blank lines between this item and the one before it.
   pub blank_line_before: bool,
+  /// Whether the item is left as it was written, being below a `dprint-ignore` comment or in a
+  /// section whose header is.
+  pub ignored: bool,
   pub kind: ItemKind<'a>,
 }
 
