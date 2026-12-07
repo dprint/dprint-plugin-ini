@@ -20,3 +20,32 @@ assert.strictEqual(
   }),
   "root = true\n[*]\nindent_style = space\n",
 );
+
+// files written by git are indented with tabs by default, like git writes them
+assert.strictEqual(
+  formatter.formatText({
+    filePath: ".gitconfig",
+    fileText: "[user]\n  name = Someone\n",
+  }),
+  "[user]\n\tname = Someone\n",
+);
+
+assert.deepStrictEqual(formatter.getFileMatchingInfo(), {
+  fileExtensions: ["ini", "cnf", "editorconfig", "gitconfig", "lektorproject"],
+  fileNames: [
+    ".coveragerc",
+    ".editorconfig",
+    ".flake8",
+    ".gitconfig",
+    ".gitmodules",
+    ".npmrc",
+    ".pylintrc",
+    ".shellcheckrc",
+    "buildozer.spec",
+    "gitconfig",
+    "pylintrc",
+    "setup.cfg",
+    "vlcrc",
+  ],
+  additive: false,
+});
