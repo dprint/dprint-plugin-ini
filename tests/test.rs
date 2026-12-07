@@ -161,6 +161,32 @@ fn should_use_global_config() {
 }
 
 #[test]
+fn should_indent_files_written_by_git_with_tabs_unless_plugin_configured() {
+  let text = "[a]\n  x = 1\n";
+  // the global `useTabs` only applies to files that git doesn't write
+  let global_config = GlobalConfiguration {
+    use_tabs: Some(false),
+    ..Default::default()
+  };
+  let config = resolve_config(ConfigKeyMap::new(), &global_config).config;
+  let result = format_text(Path::new(".gitconfig"), text, &config).unwrap();
+  assert_eq!(result.as_deref(), Some("[a]\n\tx = 1\n"));
+  assert_eq!(format_text(Path::new("file.ini"), text, &config).unwrap(), None);
+
+  let config = ConfigurationBuilder::new().use_tabs(false).build();
+  assert_eq!(format_text(Path::new(".gitconfig"), text, &config).unwrap(), None);
+
+  // a global `useTabs` of `true` still applies to other files
+  let global_config = GlobalConfiguration {
+    use_tabs: Some(true),
+    ..Default::default()
+  };
+  let config = resolve_config(ConfigKeyMap::new(), &global_config).config;
+  let result = format_text(Path::new("file.ini"), text, &config).unwrap();
+  assert_eq!(result.as_deref(), Some("[a]\n\tx = 1\n"));
+}
+
+#[test]
 fn should_report_unclosed_section_header() {
   let config = ConfigurationBuilder::new().build();
   let err = format_text(Path::new("file.ini"), "[a]\nx = 1\n[b\ny = 2\n", &config).unwrap_err();

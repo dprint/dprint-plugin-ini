@@ -4,7 +4,13 @@
 
 INI formatting plugin for [dprint](https://github.com/dprint/dprint), with its own INI parser.
 
-It formats `.ini` files and `.editorconfig`.
+It formats files with these extensions:
+
+- `.ini`, `.cnf`, `.editorconfig`, `.gitconfig` and `.lektorproject`
+
+And files with these names:
+
+- `.coveragerc`, `.editorconfig`, `.flake8`, `.gitconfig`, `.gitmodules`, `.npmrc`, `.pylintrc`, `.shellcheckrc`, `buildozer.spec`, `gitconfig`, `pylintrc`, `setup.cfg` and `vlcrc`
 
 ## Install
 
@@ -32,24 +38,24 @@ To add configuration, specify an `"ini"` key in your dprint.json:
 }
 ```
 
-| Option                      | Default    | Description                                                                                                                                        |
-| --------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `indentWidth`               | `2`        | The number of spaces for an indent.                                                                                                                |
-| `useTabs`                   | `false`    | Whether to indent with tabs.                                                                                                                       |
-| `newLineKind`               | `lf`       | The kind of newline: `auto`, `crlf` or `lf`.                                                                                                       |
-| `indentEntries`             | `maintain` | Whether to indent the entries of a section: `maintain` (when its first entry was written indented), `always` or `never`.                           |
-| `spaceSurroundingEquals`    | `true`     | Whether to write a space on either side of the `=` of an entry (`key = value` or `key=value`).                                                     |
-| `alignEntries`              | `false`    | Whether to line up the `=` of consecutive entries. A blank line or a section header ends a run of them.                                            |
-| `comment.forceLeadingSpace` | `false`    | Whether to add a space after the `;` or `#` that starts a comment. A comment starting with more than one (ex. a `;;;;` banner) is left as written. |
+| Option                      | Default    | Description                                                                                                                                              |
+| --------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `indentWidth`               | `2`        | The number of spaces for an indent.                                                                                                                      |
+| `useTabs`                   | `false`    | Whether to indent with tabs. Files written by git (ex. `.gitconfig`) default to `true`, like git writes them, even when the global `useTabs` is `false`. |
+| `newLineKind`               | `lf`       | The kind of newline: `auto`, `crlf` or `lf`.                                                                                                             |
+| `indentEntries`             | `maintain` | Whether to indent the entries of a section: `maintain` (when its first entry was written indented), `always` or `never`.                                 |
+| `spaceSurroundingEquals`    | `true`     | Whether to write a space on either side of the `=` of an entry (`key = value` or `key=value`).                                                           |
+| `alignEntries`              | `false`    | Whether to line up the `=` of consecutive entries. A blank line or a section header ends a run of them.                                                  |
+| `comment.forceLeadingSpace` | `false`    | Whether to add a space after the `;` or `#` that starts a comment. A comment starting with more than one (ex. a `;;;;` banner) is left as written.       |
 
 A file whose first comments include a `; dprint-ignore-file` (or `# dprint-ignore-file`) comment is left as it is.
 
-To format other files that are written in INI (ex. `.gitconfig` or systemd units), add them to `"associations"`:
+To format other files that are written in INI (ex. `.cfg` files or systemd units), add them to `"associations"`:
 
 ```jsonc
 {
   "ini": {
-    "associations": ["**/.gitconfig", "**/*.service"],
+    "associations": ["**/*.cfg", "**/*.service"],
   },
 }
 ```

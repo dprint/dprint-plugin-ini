@@ -1,5 +1,4 @@
 -- .gitconfig --
-~~ useTabs: true ~~
 == should format a gitconfig ==
 [user]
 	name = Someone

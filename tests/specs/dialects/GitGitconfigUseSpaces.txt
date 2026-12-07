@@ -1,0 +1,9 @@
+-- .gitconfig --
+~~ useTabs: false ~~
+== should indent with spaces when useTabs is false ==
+[user]
+	name = Someone
+
+[expect]
+[user]
+  name = Someone
