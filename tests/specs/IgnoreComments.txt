@@ -1,0 +1,142 @@
+== should leave the entry below an ignore comment as it is ==
+[a]
+x   =   1
+; dprint-ignore
+y   =   2
+z   =   3
+
+[expect]
+[a]
+x = 1
+; dprint-ignore
+y   =   2
+z = 3
+
+== should read an ignore comment written with a `#` and a reason ==
+[a]
+#dprint-ignore  keep it lined up with the docs
+y   =   2
+
+[expect]
+[a]
+#dprint-ignore  keep it lined up with the docs
+y   =   2
+
+== should leave the lines of an ignored entry's value as they are ==
+[a]
+; dprint-ignore
+x =
+        one
+   two
+y   =   2
+
+[expect]
+[a]
+; dprint-ignore
+x =
+        one
+   two
+y = 2
+
+== should leave a whole section as it is when its header is ignored ==
+a   =   1
+; dprint-ignore
+[a]
+  x   =   1
+
+
+y=2
+; comment
+[b]
+z   =   3
+
+[expect]
+a = 1
+; dprint-ignore
+[a]
+  x   =   1
+
+
+y=2
+; comment
+[b]
+z = 3
+
+== should collapse the blank lines after an ignored section ==
+; dprint-ignore
+[a]
+x   =   1
+
+
+
+[b]
+z   =   3
+
+[expect]
+; dprint-ignore
+[a]
+x   =   1
+
+[b]
+z = 3
+
+== should leave a comment below an ignore comment as it is ==
+[a]
+  x = 1
+  ; dprint-ignore
+      ;   indented comment
+  y   =   2
+
+[expect]
+[a]
+  x = 1
+  ; dprint-ignore
+      ;   indented comment
+  y = 2
+
+== should leave the next section as it is when its header is ignored from inside an ignored section ==
+; dprint-ignore
+[a]
+x   =   1
+; dprint-ignore
+[b]
+y   =   2
+
+
+[c]
+z   =   3
+
+[expect]
+; dprint-ignore
+[a]
+x   =   1
+; dprint-ignore
+[b]
+y   =   2
+
+[c]
+z = 3
+
+== should do nothing for an ignore comment at the end of the file ==
+x   =   1
+; dprint-ignore
+
+[expect]
+x = 1
+; dprint-ignore
+
+== should only read the ignore directive itself ==
+; dprint-ignored
+x   =   1
+; dprint-ignore-start
+y   =   2
+; not dprint-ignore
+z   =   3
+
+[expect]
+; dprint-ignored
+x = 1
+; dprint-ignore-start
+y = 2
+; not dprint-ignore
+z = 3

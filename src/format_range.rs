@@ -314,6 +314,21 @@ c = 3
     );
   }
 
+  #[test]
+  fn leaves_ignored_items_in_range() {
+    let config = ConfigurationBuilder::new().build();
+    let text = "a   =   1\n; dprint-ignore\nb   =   2\nc   =   3\n";
+    let start = text.find('b').unwrap();
+    let output = format_text_range(Path::new("file.ini"), text, start..start, &config).unwrap();
+    assert_eq!(output, None);
+    let end = text.find('c').unwrap() + 1;
+    let output = format_text_range(Path::new("file.ini"), text, start..end, &config).unwrap();
+    assert_eq!(
+      output.as_deref(),
+      Some("a   =   1\n; dprint-ignore\nb   =   2\nc = 3\n")
+    );
+  }
+
   fn format_b(config: &Configuration, text: &str) -> String {
     let start = text.find('b').unwrap();
     format_text_range(Path::new("file.ini"), text, start..start + 1, config)

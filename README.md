@@ -50,6 +50,22 @@ To add configuration, specify an `"ini"` key in your dprint.json:
 
 A file whose first comments include a `; dprint-ignore-file` (or `# dprint-ignore-file`) comment is left as it is.
 
+A `; dprint-ignore` (or `# dprint-ignore`) comment leaves the entry or comment below it as it is, including the lines of its value. Above a section header, it leaves the whole section as it is, including its blank lines:
+
+```ini
+[server]
+host = 0.0.0.0
+; dprint-ignore
+port    = 8080
+
+; dprint-ignore
+[aligned]
+name    = app
+version = 1.0
+```
+
+Either comment can be followed by a reason (ex. `; dprint-ignore lined up with the docs`).
+
 To format other files that are written in INI (ex. `.cfg` files or systemd units), add them to `"associations"`:
 
 ```jsonc
