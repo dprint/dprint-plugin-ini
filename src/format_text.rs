@@ -12,7 +12,7 @@ use crate::generation::generate_items;
 use crate::parser;
 
 /// Formats the text of an INI file, returning `None` when it's already formatted.
-pub fn format_text(_file_path: &Path, text: &str, config: &Configuration) -> Result<Option<String>, FormatError> {
+pub fn format_text(file_path: &Path, text: &str, config: &Configuration) -> Result<Option<String>, FormatError> {
   let body = strip_bom(text);
   let document = parse(body)?;
   if is_ignored_file(&document) {
@@ -21,7 +21,7 @@ pub fn format_text(_file_path: &Path, text: &str, config: &Configuration) -> Res
 
   let new_line = resolve_new_line_kind(body, config.new_line_kind);
   let mut result = String::with_capacity(body.len());
-  let item_texts = generate_items(&document, body, config);
+  let item_texts = generate_items(&document, body, config, config.use_tabs_for(file_path));
   for (index, (item, item_text)) in document.items.iter().zip(item_texts.iter()).enumerate() {
     if index > 0 && item.blank_line_before {
       result.push_str(new_line);

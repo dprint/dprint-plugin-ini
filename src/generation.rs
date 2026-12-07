@@ -10,8 +10,8 @@ use crate::configuration::IndentKind;
 ///
 /// Items are formatted independently of the blank lines around them, which is what lets a range of
 /// them be formatted on their own.
-pub fn generate_items(document: &Document, source: &str, config: &Configuration) -> ItemTexts {
-  let indent_unit = if config.use_tabs {
+pub fn generate_items(document: &Document, source: &str, config: &Configuration, use_tabs: bool) -> ItemTexts {
+  let indent_unit = if use_tabs {
     "\t".to_string()
   } else {
     " ".repeat(config.indent_width as usize)

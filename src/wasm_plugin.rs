@@ -16,6 +16,29 @@ use dprint_core::plugins::SyncHostFormatRequest;
 use dprint_core::plugins::SyncPluginHandler;
 use dprint_core::plugins::format_file_bytes_as_text;
 
+/// Extensions of files that are written in INI.
+///
+/// Formats that only look like INI (ex. Java's `.properties`) and ones that are too often
+/// something else (ex. `.cfg` or `.conf`) are left for users to add to `"associations"`.
+const FILE_EXTENSIONS: &[&str] = &["ini", "cnf", "editorconfig", "gitconfig", "lektorproject"];
+
+/// Names of files without an INI extension that are written in INI.
+const FILE_NAMES: &[&str] = &[
+  ".coveragerc",
+  ".editorconfig",
+  ".flake8",
+  ".gitconfig",
+  ".gitmodules",
+  ".npmrc",
+  ".pylintrc",
+  ".shellcheckrc",
+  "buildozer.spec",
+  "gitconfig",
+  "pylintrc",
+  "setup.cfg",
+  "vlcrc",
+];
+
 struct IniPluginHandler;
 
 impl SyncPluginHandler<Configuration> for IniPluginHandler {
@@ -29,8 +52,8 @@ impl SyncPluginHandler<Configuration> for IniPluginHandler {
       config: result.config,
       diagnostics: result.diagnostics,
       file_matching: FileMatchingInfo {
-        file_extensions: vec!["ini".to_string()],
-        file_names: vec![".editorconfig".to_string()],
+        file_extensions: FILE_EXTENSIONS.iter().map(|e| e.to_string()).collect(),
+        file_names: FILE_NAMES.iter().map(|n| n.to_string()).collect(),
         additive: false,
       },
     }

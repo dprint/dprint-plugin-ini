@@ -60,7 +60,7 @@ pub fn format_text_range(
   // the formatted lines keep the line endings of the rest of the file, since changing those is up
   // to formatting all of it
   let new_line = resolve_new_line_kind(body, NewLineKind::Auto);
-  let item_texts = generate_items(&document, body, config);
+  let item_texts = generate_items(&document, body, config, config.use_tabs_for(file_path));
   let formatted = format_text(file_path, text, config)?.unwrap_or_else(|| text.to_string());
   let structure = structure(&document);
   let sections = widen_to_sections(&document.items, touched.clone());

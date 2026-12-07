@@ -32,14 +32,7 @@ pub fn resolve_config(
   let mut config = config;
 
   let resolved_config = Configuration {
-    use_tabs: get_value(
-      &mut config,
-      "useTabs",
-      global_config
-        .use_tabs
-        .unwrap_or(RECOMMENDED_GLOBAL_CONFIGURATION.use_tabs),
-      &mut diagnostics,
-    ),
+    use_tabs: get_nullable_value(&mut config, "useTabs", &mut diagnostics),
     indent_width: get_value(
       &mut config,
       "indentWidth",
@@ -58,6 +51,9 @@ pub fn resolve_config(
     space_surrounding_equals: get_value(&mut config, "spaceSurroundingEquals", true, &mut diagnostics),
     align_entries: get_value(&mut config, "alignEntries", false, &mut diagnostics),
     comment_force_leading_space: get_value(&mut config, "comment.forceLeadingSpace", false, &mut diagnostics),
+    global_use_tabs: global_config
+      .use_tabs
+      .unwrap_or(RECOMMENDED_GLOBAL_CONFIGURATION.use_tabs),
   };
 
   diagnostics.extend(get_unknown_property_diagnostics(config));
