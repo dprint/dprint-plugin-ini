@@ -15,6 +15,8 @@ pub fn parse(text: &str) -> Result<Document<'_>, SyntaxError> {
   let mut parser = Parser {
     lines: split_lines(text),
     index: 0,
+    after_ignore_comment: false,
+    in_ignored_section: false,
   };
   let mut items = Vec::new();
   while let Some(item) = parser.parse_item()? {
@@ -42,6 +44,11 @@ impl Line<'_> {
 struct Parser<'a> {
   lines: Vec<Line<'a>>,
   index: usize,
+  /// Whether the last item was a `dprint-ignore` comment, which leaves the next one as it is.
+  after_ignore_comment: bool,
+  /// Whether the items are in a section whose header is below a `dprint-ignore` comment, which
+  /// leaves the whole section as it is.
+  in_ignored_section: bool,
 }
 
 impl<'a> Parser<'a> {
@@ -77,9 +84,19 @@ impl<'a> Parser<'a> {
         continuation,
       })
     };
+    let ignored = if matches!(kind, ItemKind::SectionHeader(_)) {
+      // a section header starts a new section, ignored only when the header is
+      self.in_ignored_section = self.after_ignore_comment;
+      self.after_ignore_comment
+    } else {
+      self.after_ignore_comment || self.in_ignored_section
+    };
+    // a `dprint-ignore` comment still applies when it's ignored itself (ex. in an ignored section)
+    self.after_ignore_comment = matches!(&kind, ItemKind::Comment(comment) if comment.is_ignore());
     Ok(Some(Item {
       range: start..self.lines[self.index - 1].end(),
       blank_line_before,
+      ignored,
       kind,
     }))
   }
@@ -255,6 +272,33 @@ mod test {
   fn continues_after_backslash() {
     let document = parse("k = a \\\nb=c\\\\\nd=e\n").ok().unwrap();
     assert_eq!(document.items.len(), 2);
+  }
+
+  #[test]
+  fn marks_items_left_by_ignore_comments() {
+    let text = "a = 1
+; dprint-ignore
+b = 2
+c = 3
+; dprint-ignore
+[s]
+d = 4
+; dprint-ignore
+[t]
+e = 5
+[u]
+f = 6
+; dprint-ignore
+";
+    let document = parse(text).ok().unwrap();
+    let ignored = document
+      .items
+      .iter()
+      .filter(|item| item.ignored)
+      .map(|item| &text[item.range.clone()])
+      .collect::<Vec<_>>();
+    // the ignore comment above `[t]` is in the ignored section `[s]`, and still applies
+    assert_eq!(ignored, ["b = 2", "[s]", "d = 4", "; dprint-ignore", "[t]", "e = 5"]);
   }
 
   #[test]
