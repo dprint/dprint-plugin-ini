@@ -90,7 +90,7 @@ impl ItemTexts {
   /// Whether the item is written as it was, being below a `dprint-ignore` comment or in a section
   /// whose header is.
   pub fn is_ignored(&self, index: usize) -> bool {
-    self.ignored[index]
+    is_ignored(&self.ignored, index)
   }
 }
 
@@ -123,7 +123,7 @@ struct Context<'a> {
 
 impl Context<'_> {
   fn generate_item(&self, text: &mut String, index: usize, indent: Indent) {
-    if self.ignored[index] {
+    if is_ignored(self.ignored, index) {
       push_source_lines(text, &self.source[self.items[index].range.clone()]);
       return;
     }
@@ -223,8 +223,11 @@ fn write_comment(text: &mut String, indent: &str, comment: &Comment, config: &Co
 
 /// Whether each item is written as it was: the item below a `dprint-ignore` comment, or all of the
 /// items of a section when that item is its header.
+///
+/// Empty when there are no `dprint-ignore` comments, as in most files, so that they don't allocate
+/// for it (see `is_ignored`).
 fn ignored_items(items: &[Item]) -> Vec<bool> {
-  let mut ignored = vec![false; items.len()];
+  let mut ignored = Vec::new();
   for (index, item) in items.iter().enumerate() {
     let ItemKind::Comment(comment) = &item.kind else {
       continue;
@@ -241,9 +244,17 @@ fn ignored_items(items: &[Item]) -> Vec<bool> {
         .unwrap_or(items.len()),
       _ => start + 1,
     };
+    if ignored.is_empty() {
+      ignored = vec![false; items.len()];
+    }
     ignored[start..end].fill(true);
   }
   ignored
+}
+
+/// Whether the item is written as it was, by the result of `ignored_items`.
+fn is_ignored(ignored: &[bool], index: usize) -> bool {
+  ignored.get(index).copied().unwrap_or(false)
 }
 
 /// Whether the entries and comments of each item's section are indented.
@@ -335,7 +346,7 @@ fn aligned_key_widths(items: &[Item], ignored: &[bool]) -> Vec<usize> {
       }),
       ..
     }) = items.get(index)
-      && !ignored[index]
+      && !is_ignored(ignored, index)
     {
       widths[index] = key.width();
     }
@@ -388,11 +399,19 @@ fn is_configparser_section_header(trimmed: &str) -> bool {
 
 /// Pushes the lines of the source, separated by `\n` whatever line endings they were written with.
 fn push_source_lines(text: &mut String, source: &str) {
-  for (index, line) in source.split('\n').enumerate() {
-    if index > 0 {
+  // `memchr` searches many bytes at a time, which std's `char` searches don't in wasm
+  if memchr::memchr(b'\r', source.as_bytes()).is_none() {
+    text.push_str(source);
+    return;
+  }
+  let mut start = 0;
+  for end in memchr::memchr_iter(b'\n', source.as_bytes()).chain([source.len()]) {
+    if start > 0 {
       text.push('\n');
     }
+    let line = &source[start..end];
     text.push_str(line.strip_suffix('\r').unwrap_or(line));
+    start = end + 1;
   }
 }
 

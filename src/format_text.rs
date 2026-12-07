@@ -95,10 +95,16 @@ pub(crate) fn push_lines(result: &mut String, text: &str, new_line: &str) {
 /// Pushes the blank lines in the text between two items, which starts with the line break of the
 /// first item's last line, each followed by `new_line`.
 fn push_blank_lines_between(result: &mut String, between: &str, new_line: &str) {
-  let blank_lines = between.find('\n').map(|index| &between[index + 1..]).unwrap_or("");
-  for line in blank_lines.lines() {
-    result.push_str(line);
+  // each line break after the first ends a blank line
+  let mut line_breaks = memchr::memchr_iter(b'\n', between.as_bytes());
+  let Some(mut start) = line_breaks.next().map(|index| index + 1) else {
+    return;
+  };
+  for end in line_breaks {
+    let line = &between[start..end];
+    result.push_str(line.strip_suffix('\r').unwrap_or(line));
     result.push_str(new_line);
+    start = end + 1;
   }
 }
 

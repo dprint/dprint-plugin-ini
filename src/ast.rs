@@ -90,6 +90,10 @@ pub enum ContinuationLine<'a> {
 
 fn is_directive(comment_text: &str, directive: &str) -> bool {
   let text = comment_text[1..].trim_start_matches([' ', '\t']);
+  // most comments aren't directives, which their first letter already tells
+  if text.as_bytes().first() != directive.as_bytes().first() {
+    return false;
+  }
   match text.strip_prefix(directive) {
     Some(rest) => rest.is_empty() || rest.starts_with([' ', '\t']),
     None => false,
