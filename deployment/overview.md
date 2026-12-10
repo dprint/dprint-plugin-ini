@@ -4,7 +4,7 @@ INI has no specification, and the programs that read it disagree on the details,
 
 The lines of a value written over multiple lines (ex. in a `setup.cfg` or `tox.ini`) stay indented further than their entry, and the line after one ending in a backslash (ex. in a gitconfig or a systemd unit) is kept exactly as written.
 
-## Install and Setup
+## Install and setup
 
 In your project's directory with a dprint.json file, run:
 
@@ -14,7 +14,7 @@ dprint add ini
 
 This will update your config file to have an entry for the plugin. Then optionally specify an `"ini"` property to add configuration:
 
-```json
+```jsonc
 {
   "ini": {
     // ini config goes here
