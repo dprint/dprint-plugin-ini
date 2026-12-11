@@ -2,6 +2,41 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://plugins.dprint.dev/dprint/dprint-plugin-ini/0.0.0/schema.json",
   "type": "object",
+  "x-plugin": {
+    "displayName": "ini",
+    "description": "INI code formatter.",
+    "keywords": [
+      "ini",
+      "editorconfig",
+      "cfg",
+      "config",
+      "gitconfig"
+    ],
+    "configKey": "ini",
+    "fileExtensions": [
+      "ini",
+      "cnf",
+      "editorconfig",
+      "gitconfig",
+      "lektorproject"
+    ],
+    "fileNames": [
+      ".coveragerc",
+      ".editorconfig",
+      ".flake8",
+      ".gitconfig",
+      ".gitmodules",
+      ".npmrc",
+      ".pylintrc",
+      ".shellcheckrc",
+      "buildozer.spec",
+      "gitconfig",
+      "pylintrc",
+      "setup.cfg",
+      "vlcrc"
+    ],
+    "configExcludes": []
+  },
   "x-playground": {
     "input": [
       ";settings for the inventory service",
