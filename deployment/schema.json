@@ -149,7 +149,7 @@
       }
     },
     "spaceSurroundingEquals": {
-      "description": "Whether to write a space on either side of the `=` of an entry. A key with a space in it always has them, since without them the line would read like a list of `name=value` pairs (ex. the hosts of an Ansible inventory), which are left as written.",
+      "description": "Whether to write a space on either side of the `=` of an entry. A key with a space in it always has them, since without them the line would read like a list of `name=value` pairs (ex. the hosts of an Ansible inventory), which are left as written. A value starting with a `;` or `#` keeps whether it had a space before it, since some readers (ex. inih) read one after a space as the start of an inline comment.",
       "type": "boolean",
       "default": true,
       "oneOf": [{

@@ -20,3 +20,15 @@ Arial Bold   =   arialbd.ttf
 [expect]
 [Fonts]
 Arial Bold = arialbd.ttf
+
+== should keep the space before a value starting with a comment character ==
+[a]
+empty = ; a comment
+color = #ff0000
+w=;starts with a semicolon
+
+[expect]
+[a]
+empty= ; a comment
+color= #ff0000
+w=;starts with a semicolon

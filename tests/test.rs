@@ -234,11 +234,34 @@ fn should_keep_values_of_spec_inputs() {
           continue;
         };
         assert_eq!(
-          read_values(&formatted),
-          read_values(&input),
+          read_values(&formatted, false),
+          read_values(&input, false),
           "{indent_entries} {use_tabs}:\n{input}\n---\n{formatted}"
         );
       }
+    }
+  }
+}
+
+/// Readers like inih, or `configparser` with `inline_comment_prefixes` (as Pylint uses it), also
+/// read a `;` or `#` after whitespace as starting an inline comment, so the spacing around the `=`
+/// of an entry can't change where one starts.
+#[test]
+fn should_keep_values_of_spec_inputs_with_inline_comments() {
+  for space_surrounding_equals in [true, false] {
+    let config = ConfigurationBuilder::new()
+      .space_surrounding_equals(space_surrounding_equals)
+      .align_entries(true)
+      .build();
+    for input in spec_inputs(Path::new("tests/specs")) {
+      let Ok(Some(formatted)) = format_text(Path::new("file.ini"), &input, &config) else {
+        continue;
+      };
+      assert_eq!(
+        read_values(&formatted, true),
+        read_values(&input, true),
+        "{space_surrounding_equals}:\n{input}\n---\n{formatted}"
+      );
     }
   }
 }
@@ -276,17 +299,24 @@ fn should_have_schema_matching_config() {
 
 /// Reads the sections, keys and values of a file the way Python's `configparser` does with its
 /// default options, except that keys keep their case and a section may repeat. Each value is
-/// the stripped lines of its entry, including the ones indented further than it.
-fn read_values(text: &str) -> Vec<(String, String, Vec<String>)> {
+/// the stripped lines of its entry, including the ones indented further than it. With
+/// `inline_comments`, a `;` or `#` after whitespace starts a comment too, as it does with
+/// `inline_comment_prefixes=(";", "#")`.
+fn read_values(text: &str, inline_comments: bool) -> Vec<(String, String, Vec<String>)> {
   let mut values: Vec<(String, String, Vec<String>)> = Vec::new();
   let mut section = String::new();
   let mut entry_indent = None;
   for line in text.lines() {
-    let trimmed = line.trim();
-    let indent = line.len() - line.trim_start().len();
-    if trimmed.starts_with([';', '#']) {
+    if line.trim().starts_with([';', '#']) {
       continue;
     }
+    let line = if inline_comments {
+      without_inline_comment(line)
+    } else {
+      line
+    };
+    let trimmed = line.trim();
+    let indent = line.len() - line.trim_start().len();
     if trimmed.is_empty() {
       if entry_indent.is_some() {
         values.last_mut().unwrap().2.push(String::new());
@@ -317,6 +347,16 @@ fn read_values(text: &str) -> Vec<(String, String, Vec<String>)> {
     }
   }
   values
+}
+
+/// The line up to a `;` or `#` that follows whitespace.
+fn without_inline_comment(line: &str) -> &str {
+  let end = line
+    .char_indices()
+    .find(|(index, c)| matches!(c, ';' | '#') && line[..*index].ends_with(char::is_whitespace))
+    .map(|(index, _)| index)
+    .unwrap_or(line.len());
+  &line[..end]
 }
 
 /// The input text of each spec in the spec files beneath `dir`.

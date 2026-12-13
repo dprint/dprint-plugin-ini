@@ -70,8 +70,9 @@ pub enum EntryKind<'a> {
   KeyValue { key: &'a str, value: &'a str },
   /// A line that's written as it is: a key without a value (ex. `skip-networking`), a directive
   /// (ex. `!include file.ini`), or a line that's likely a list of `name=value` pairs rather than a
-  /// key and a value (ex. an Ansible inventory's `web1 ansible_host=10.0.0.1`), or an operator
-  /// like `+=` or `==` that a space would split.
+  /// key and a value (ex. an Ansible inventory's `web1 ansible_host=10.0.0.1`), an operator
+  /// like `+=` or `==` that a space would split, or a value starting with a `;` or `#` right after
+  /// the `=` (ex. `color=#ff0000`), which a space would make an inline comment for some readers.
   Text(&'a str),
 }
 

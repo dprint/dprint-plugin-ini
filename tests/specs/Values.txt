@@ -47,14 +47,18 @@ y=2   # two
 z="a ; b" ; c
 color=#ff0000
 w=;starts with a semicolon
+empty   =   ; a comment
+spaced=  #00ff00
 
 [expect]
 [a]
 x = 1 ; one
 y = 2   # two
 z = "a ; b" ; c
-color = #ff0000
-w = ;starts with a semicolon
+color=#ff0000
+w=;starts with a semicolon
+empty = ; a comment
+spaced = #00ff00
 
 == should remove the whitespace around a value ==
 [a]
