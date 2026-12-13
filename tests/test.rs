@@ -243,9 +243,9 @@ fn should_keep_values_of_spec_inputs() {
   }
 }
 
-/// Readers like inih, or `configparser` with `inline_comment_prefixes` (as Pylint uses it), also
-/// read a `;` or `#` after whitespace as starting an inline comment, so the spacing around the `=`
-/// of an entry can't change where one starts.
+/// Readers like inih (for a `;`) or `configparser` with `inline_comment_prefixes` (as Pylint uses
+/// it) also read a `;` or `#` after whitespace as starting an inline comment, so the spacing around
+/// the `=` of an entry can't change where one starts.
 #[test]
 fn should_keep_values_of_spec_inputs_with_inline_comments() {
   for space_surrounding_equals in [true, false] {

@@ -149,7 +149,8 @@ impl Context<'_> {
         }
         text.push('=');
         // a value starting with a `;` or `#` was written after a space (see `EntryKind::Text`), and
-        // readers like inih read it as an inline comment then, so the space is kept
+        // readers like inih (for a `;`) or `configparser` with inline comments read it as an inline
+        // comment then, so the space is kept
         if (spaced || value.starts_with([';', '#'])) && !value.is_empty() {
           text.push(' ');
         }

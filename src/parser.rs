@@ -166,8 +166,9 @@ fn parse_entry_kind(text: &str) -> EntryKind<'_> {
   // readers like `configparser` split at a `:` as well, so spaces added after it would be part of
   // the value for them
   let has_colon = key.contains(':');
-  // readers like inih read a `;` or `#` as starting an inline comment only after whitespace, so a
-  // space added before one (ex. in `color=#ff0000`) would empty the value for them
+  // readers like inih (for a `;`) or `configparser` with inline comments read a `;` or `#` as
+  // starting an inline comment only after whitespace, so a space added before one (ex. in
+  // `color=#ff0000`) would empty the value for them
   let is_unspaced_comment_char = value.len() == raw_value.len() && is_comment(value);
   if is_pairs || is_operator || has_colon || is_unspaced_comment_char {
     EntryKind::Text(text)
